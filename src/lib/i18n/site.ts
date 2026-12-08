@@ -25,7 +25,7 @@ export const SITE_EN: Record<string, string> = {
   'เรียง:': 'Sort:', 'เรียงตาม': 'Sort by', 'เรียงผลงาน': 'Sort work', 'ใหม่สุด': 'Newest', 'เก่าสุด': 'Oldest', 'ชื่อ ก–ฮ': 'Name A–Z', 'แนะนำ': 'Featured', 'ตามประเภท': 'By type',
   'มุมมอง': 'View', 'กริด': 'Grid', 'รายการ': 'List', 'แสดงผลงาน': 'Show work as', 'แสดงน้อยลง': 'Show less', 'ย่อ': 'Show less', 'แสดง': 'Show',
   'แท็ก': 'Tags', 'แท็ก · เลือกได้หลายอัน': 'Tags · pick as many as you like', 'หมวด': 'Category', 'สถานะ': 'Status',
-  'ใช้งานจริง': 'Live', 'ต้นแบบ': 'Prototype', 'กำลังทำ': 'In progress', 'ปักหมุด': 'Pinned', '(ปักหมุด)': '(pinned)',
+  'ใช้งานจริง': 'Live', 'เสร็จแล้ว': 'Completed', 'ต้นแบบ': 'Prototype', 'กำลังทำ': 'In progress', 'ปักหมุด': 'Pinned', '(ปักหมุด)': '(pinned)',
   'ไม่พบผลงาน': 'Nothing found', 'ลองคำอื่น หรือล้างตัวกรอง': 'Try another word, or clear the filters.', 'ไม่มีผลงานตรงกับตัวกรอง': 'Nothing matches these filters', 'ไม่มีแท็กที่ตรงกับตัวกรองนี้': 'No tags match this filter',
   'ยังไม่มีผลงาน': 'No work here yet', 'ยังไม่มีคำอธิบายงานนี้': 'No description yet', 'ดูงานนี้': 'View project', 'อ่าน case study': 'Read the case study', 'ไปวิธีทำงาน': 'Go to how I work',
   'แอป': 'App', 'เว็บ': 'Web', 'ระบบ': 'System', 'แบรนด์': 'Brand', 'แดชบอร์ด': 'Dashboard', 'งานวิจัย': 'Research', 'ชุด UI': 'UI kit',
@@ -39,11 +39,11 @@ export const SITE_EN: Record<string, string> = {
   'เกียรตินิยมอันดับ 1': 'First-class honours', 'เกียรตินิยมอันดับ 2': 'Second-class honours', 'เกียรตินิยมอันดับ 1 (เหรียญทอง)': 'First-class honours (gold medal)',
   /* Case study */
   'สารบัญ': 'Contents', 'ภาพรวม': 'Overview', 'บทบาท': 'Role', 'ทีม': 'Team', 'ระยะเวลา': 'Duration', 'ขอบเขตงาน': 'Scope', 'โจทย์': 'Brief', 'ปัญหา': 'Problem', 'ปัญหาที่เจอ': 'Problem', 'ทางแก้': 'Solution', 'ผลลัพธ์': 'Result',
-  'ก่อน': 'Before', 'หลัง': 'After', 'ภาพก่อนแก้': 'Before', 'ภาพหลังแก้': 'After', 'สิ่งที่ส่งมอบ': 'Deliverables', 'เริ่มอ่าน': 'Start reading', 'ดูผลงานอื่น': 'More work', 'อ่านจบแล้ว': 'End of the case study',
+  'ก่อน': 'Before', 'หลัง': 'After', 'ภาพก่อนแก้': 'Before', 'ภาพหลังแก้': 'After', 'สิ่งที่ส่งมอบ': 'Deliverables', 'เริ่มอ่าน': 'Start reading', 'ดูผลงานอื่น': 'More work', 'อ่านจบแล้ว': 'End of the case study', 'งานถัดไป': 'Next', 'ดูผลงานของฉัน': 'See my work', 'คุยกันได้': 'Let’s talk', 'ข้าม': 'Skip',
   'ดูต้นฉบับ': 'View original', 'ดูภาพขนาดใหญ่': 'View full size', 'ภาพขนาดใหญ่': 'Full-size image', 'วิดีโอ': 'Video', 'เล่นวิดีโอ': 'Play video', 'ภาพ': 'Image',
   'เลื่อนเทียบภาพก่อนและหลังแก้': 'Drag to compare before and after', '(เปิดแท็บใหม่)': '(opens in a new tab)', 'เปิดลิงก์ของภาพ (แท็บใหม่)': 'Open the image link (new tab)',
   'วิธีทำงานในโปรเจกต์นี้': 'How this project ran', 'ได้อะไรจากขั้นนี้': 'What came out of it', 'AI ทำ': 'Done by AI', 'คนทำ': 'Done by people', 'AI ทำอะไร คนทำอะไร': 'What AI did, what people did',
-  'ข้อมูลตัวอย่าง': 'Sample data', 'ตัวอย่าง': 'Sample', 'ตอน': 'Part', 'ปัจจุบัน': 'Present', 'ปี': 'years',
+  'ข้อมูลตัวอย่าง': 'Sample data', 'ตัวอย่าง': 'Sample', 'ตอน': 'Part', 'ปัจจุบัน': 'Present', 'มี': 'Yes', 'ปิดสารบัญ': 'Hide contents', 'เปิดสารบัญ': 'Show contents', 'ไอคอนที่ใช้': 'icons in use', ' (ทำ)': ' (do)', ' (ไม่ทำ)': ' (don’t)', 'แปลงเป็น': 'becomes', 'กดช่องสีเพื่อคัดลอกรหัส': 'Tap a colour to copy its code', 'ทำก่อน': 'Do first', 'วางแผนให้ดี': 'Plan carefully', 'ทำเมื่อว่าง': 'Quick extras', 'ไว้ทีหลัง': 'Later', 'Impact สูง · ใช้แรงน้อย': 'High impact · low effort', 'Impact สูง · ใช้แรงมาก': 'High impact · high effort', 'Impact ต่ำ · ใช้แรงน้อย': 'Low impact · low effort', 'Impact ต่ำ · ใช้แรงมาก': 'Low impact · high effort', 'ฟีเจอร์หลัก': 'Core features', 'ฟีเจอร์รอง': 'Supporting features', 'ทำไมจัดแบบนี้': 'Why this order', 'เกณฑ์ที่ใช้': 'Criteria', 'จัดลำดับฟีเจอร์': 'Feature prioritization', 'เป้าหมาย': 'Goals', 'จุดที่ติดขัด': 'Pain points', 'พฤติกรรม': 'Behaviours', 'แบบเดิม / แบบใหม่': 'Before / after', 'ไม่มี': 'No', 'ตารางเปรียบเทียบ': 'Comparison table', 'ปี': 'years', 'เดือน': 'months',
   'อันดับ 1': 'First class', 'อันดับ 2': 'Second class', 'อันดับ 1 เหรียญทอง': 'First class, gold medal', 'ยังไม่ได้ใส่ไฟล์ Resume': 'No résumé file yet', 'ภาพผลงานจริง 4:5': 'Project image, 4:5',
   'ภาษาอังกฤษอยู่ กดเพื่อเปลี่ยนเป็นภาษาไทย': 'English. Switch to Thai', 'ภาษาไทยอยู่ กดเพื่อเปลี่ยนเป็นภาษาอังกฤษ': 'Thai. Switch to English'
 };
@@ -59,6 +59,7 @@ const RULES: Rule[] = [
     [/^ดูผลงานทั้งหมด (\d+) ชิ้น$/, (m) => 'See all ' + pl(m[1], 'project')],
     [/^ดูทั้งหมด (\d+) ชิ้น$/, (m) => 'See all ' + m[1]],
     [/^(\d+) ชิ้น$/, (m) => pl(m[1], 'project')],
+    [/^(\d+) ตำแหน่ง$/, (m) => pl(m[1], 'role')],
     [/^แสดง (\d+) ชิ้น$/, (m) => 'Show ' + pl(m[1], 'project')],
     [/^รายละเอียด (.+)$/, (m) => 'Details for ' + m[1]],
     [/^(\S+\.) – (\S+\.) (\d{4})$/, (m) => MON[m[1]] && MON[m[2]] ? MON[m[1]] + ' – ' + MON[m[2]] + ' ' + m[3] : null],
@@ -104,6 +105,6 @@ export function siteTranslator(): DomTranslator {
     skip: (el) => !el || !!el.closest('script,style,[data-pe],[contenteditable="true"],.pf-pk'),
     /* ป้ายของระบบที่อยู่ในบริเวณที่แก้ได้ ยังต้องแปล */
     own: (el) => !!el && !!el.closest('.tbd-tag,.pf-addb,.ph-fig,.wk-ed'),
-    special: (n, t) => (t === 'ปี' && n.previousSibling && String(n.previousSibling.textContent).trim() === '1' ? 'year' : null),
+    special: (n, t) => ((t === 'ปี' || t === 'เดือน') && n.previousSibling && String(n.previousSibling.textContent).trim() === '1' ? (t === 'ปี' ? 'year' : 'month') : null),
   }));
 }

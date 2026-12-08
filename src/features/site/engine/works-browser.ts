@@ -23,7 +23,7 @@ var MARK=/^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\s]+/;function cleanQ(v){return v.re
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function hl(t){var q=st.q.trim();if(!q)return esc(t);var i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
 /*FILTERS*/
-var STATUS=[['live','ใช้งานจริง'],['wip','กำลังทำ']],tagsOpen=false;
+var STATUS=[['live','เสร็จแล้ว'],['wip','กำลังทำ']]   /* งานจบแล้ว ไม่ได้แปลว่าเปิดใช้จริง (เจ้าของขอ ธ.ค. 2026) */,tagsOpen=false;
 function stOf(d){return d.st?'wip':'live'}
 function match(d,ex){var q=st.q.trim().toLowerCase();ex=ex||{};
  return (ex.cat!==undefined?(!ex.cat||d.c===ex.cat):(!st.cat||d.c===st.cat))&&(ex.status!==undefined?(!ex.status||stOf(d)===ex.status):(!st.status||stOf(d)===st.status))&&st.tags.every(function(t){return d.tags.indexOf(t)>=0})&&(ex.tag===undefined||d.tags.indexOf(ex.tag)>=0)&&(!q||(d.t+' '+d.c+' '+d.tags.join(' ')+' '+(d.ds||'')).toLowerCase().indexOf(q)>=0)}
@@ -72,8 +72,8 @@ function tt(d){var a=pp(d,'title');return a?'<span'+a+'>'+esc(d.t)+'</span>':hl(
 function kk(d,k){return PF&&PF.edit&&d.pi>=0?PF.pk(k,'works.'+d.pi):''}
 function meta(d){return '<span'+kk(d,'wcat')+'>'+(d.c?esc(d.c):(kk(d,'wcat')?'<i class="tbd-tag">หมวด</i>':''))+'</span> · <span'+kk(d,'wyear')+'>'+(d.st?'<span class="wk-prog">'+d.st+'</span>':d.y)+'</span>'}
 /* รายละเอียดบนการ์ดตอนชี้/โฟกัส: งานนี้คืออะไร · แท็ก · บทบาท ระยะเวลา จำนวนตอน (ข้อ 16) */
-function ov(d){var m=[d.role,d.time,d.parts>1?d.parts+' ตอน':''].filter(Boolean),tg=(d.tags||[]).slice(0,3);
- return '<div class="wk-ov"><p class="wk-ovd" id="wkD'+d.i+'">'+esc(d.ds||'ยังไม่มีคำอธิบายงานนี้')+'</p>'+(m.length?'<p class="wk-ovm" aria-hidden="true">'+esc(m.join(' · '))+'</p>':'')+(tg.length?'<p class="wk-ovt" aria-hidden="true">'+tg.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</p>':'')+'<span class="wk-ovgo" aria-hidden="true">'+(d.parts?'อ่าน case study':'ดูงานนี้')+'<span class="ms">arrow_forward</span></span></div>'}
+function ov(d){var m=[d.role,d.time,d.parts>1?d.parts+' ตอน':''].filter(Boolean),T=d.tags||[],hit=st.tags.filter(function(t){return T.indexOf(t)>=0}),tg=hit.concat(T.filter(function(t){return hit.indexOf(t)<0})).slice(0,Math.max(3,hit.length));/* กรองแท็กอยู่: แท็กที่ตรงกับตัวกรองขึ้นก่อน ตามลำดับที่เลือก และทำเครื่องหมายไว้ ให้รู้ว่างานนี้ขึ้นมาเพราะอะไร */
+ return '<div class="wk-ov"><p class="wk-ovd" id="wkD'+d.i+'">'+esc(d.ds||'ยังไม่มีคำอธิบายงานนี้')+'</p>'+(m.length?'<p class="wk-ovm" aria-hidden="true">'+esc(m.join(' · '))+'</p>':'')+(tg.length?'<p class="wk-ovt" aria-hidden="true">'+tg.map(function(t){var on=hit.indexOf(t)>=0;return '<span'+(on?' class="hit"':'')+'>'+(on?'<i class="ms">check</i>':'')+esc(t)+'</span>'}).join('')+'</p>':'')+'<span class="wk-ovgo" aria-hidden="true">'+(d.parts?'อ่าน case study':'ดูงานนี้')+'<span class="ms">arrow_forward</span></span></div>'}
 function skel(){var g='',l='';for(var i=0;i<6;i++)g+='<div class="wk-it wk-sk" aria-hidden="true"><div class="wk-img"></div><span class="skb" style="width:'+[72,58,80,64,70,52][i]+'%"></span><span class="skb sm" style="width:'+[40,48,36,44,38,46][i]+'%"></span></div>';
  for(var j=0;j<5;j++)l+='<li class="wk-li wk-sk" aria-hidden="true"><span class="th"></span><div><span class="skb" style="width:'+[46,38,52,42,48][j]+'%"></span><span class="skb sm" style="width:22%"></span><span class="skt"><i></i><i></i></span></div><span class="skb sm" style="width:36px"></span></li>';return [g,l]}
 function render(){

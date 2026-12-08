@@ -53,3 +53,6 @@ html.pf-thm,html.pf-thm *{transition:background-color 160ms var(--ease-standard)
 .nib.nlg .on{font-weight:600}
 .nib.nlg .ms{font-size:20px}
 
+/* สลับธีมแบบวงขยาย (View Transitions) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}

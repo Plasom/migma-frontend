@@ -12,7 +12,7 @@ main section[id] { scroll-margin-top: calc(var(--nav-h, 56px) + 8px); }
 @keyframes m-hl { from { transform: translateY(105%); } }
 /* ส่วนอื่นของ hero จางเข้าตามลำดับ (--s = ลำดับ) */
 .m-on [data-hs] { animation: m-fade var(--rv-dur) var(--ease-enter) both; animation-delay: calc(var(--s, 0) * 90ms); }
-@keyframes m-fade { from { opacity: 0; transform: translateY(calc(var(--rv-dist) / 2)); } }
+@keyframes m-fade { from { opacity: 0; transform: translateY(calc(var(--rv-dist) / 2)); filter: blur(6px); } }   /* blur fade แบบ Magic UI: เบลอนิดเดียวแล้วชัด */
 
 /* 2 · ลอยขึ้นตอนเลื่อนถึง (ครั้งเดียว) --------------------------------------- */
 .m-on [data-rv]:not(.is-in),
@@ -54,8 +54,8 @@ main section[id] { scroll-margin-top: calc(var(--nav-h, 56px) + 8px); }
 
 /* 7 · เปลี่ยนหน้า: ออก = จาง · เข้า = จาง + ยกขึ้น · ภาพผลงานขยายต่อเป็นภาพปก ---- */
 .m-on body.m-leave main { opacity: 0; transition: opacity var(--page-out) var(--ease-exit); }
-.m-on body.m-enter main { animation: m-in var(--page-in) var(--ease-emphasized) both; }
-@keyframes m-in { from { opacity: 0; transform: translateY(var(--rv-dist)); } }
+.m-on body.m-enter main { animation: m-in 360ms cubic-bezier(.2,0,0,1) both; }
+@keyframes m-in { from { opacity: 0; transform: translateY(10px); } }   /* สั้นและระยะน้อย: ไม่กระตุกตอนภาพยังโหลด */
 .m-ghost { position: fixed; z-index: 40; pointer-events: none; margin: 0; box-sizing: border-box; }
 .m-on body.m-enter .m-hide { visibility: hidden; }
 
@@ -63,3 +63,70 @@ main section[id] { scroll-margin-top: calc(var(--nav-h, 56px) + 8px); }
   .m-on [data-rv], .m-on [data-rv-stagger] > *, .m-on main { opacity: 1 !important; transform: none !important; }
   .m-peek, .m-prog { display: none; }
 }
+
+/* 8 · กดแล้วยุบนิดเดียว (ปุ่ม · การ์ด · ชิป) ----------------------------------- */
+.m-on :is(.btn,.nib,.tg,.wk-fc,.wk-tg,.sk-x,.card,.dl-c,.sh-t,.cp-gi,.pr-it,.ct-copy):active { transform: scale(.97); transition: transform 120ms var(--ease-standard); }
+
+/* 9 · เส้นใต้เมนูบนเลื่อนตาม -------------------------------------------------- */
+.gl { position: relative; }
+.gl-ind { position: absolute; left: 0; bottom: 2px; height: 2px; width: 0; border-radius: 2px; background: var(--ink); opacity: 0; pointer-events: none;
+  transition: left 360ms var(--ease-emphasized), width 360ms var(--ease-emphasized), opacity 160ms var(--ease-standard); }
+.gl-ind.no-t { transition: none; }
+
+/* 10 · หัวข้อยกขึ้นจากใต้เส้น (หัวข้อบทในเคส · หัวข้อส่วนในหน้าแรก) ------------- */
+.m-on .m-rise[data-rise]:not(.is-in),.m-on .m-rise[data-rv]:not(.is-in) { opacity: 1; transform: translateY(.45em); clip-path: inset(0 0 94% 0); } /* ไม่ตัดหมด 100% เพราะตัวสังเกตการเลื่อนจะมองไม่เห็นชิ้นที่ถูกตัดจนหมด */
+.m-on .m-rise[data-rise].is-in:not(.rv-done),.m-on .m-rise[data-rv].is-in:not(.rv-done) { transition: transform 700ms var(--ease-emphasized) var(--rv-base, 0ms), clip-path 700ms var(--ease-emphasized) var(--rv-base, 0ms); }
+
+/* 11 · ทักษะ +N กางแล้วชิปเด้งเข้าทีละชิ้น ------------------------------------- */
+.m-on .sk-open .sk-more { animation: m-chip 320ms var(--ease-emphasized) both; }
+@keyframes m-chip { from { opacity: 0; transform: scale(.85); } }
+
+/* 12 · ป้ายบอกตอนชี้ ลอยขึ้นนิดหนึ่ง -------------------------------------------- */
+.m-on [data-tip]:hover::after { animation: m-tip 200ms var(--ease-emphasized) var(--tooltip-delay, 0ms) both; }
+@keyframes m-tip { from { transform: translate(-50%, 4px); } }
+
+/* 13 · หัวเว็บกระชับลงตอนเลื่อน ------------------------------------------------ */
+.gnav .in > :first-child { transition: transform 240ms var(--ease-emphasized); transform-origin: left center; }
+.gnav.is-scrolled .in > :first-child { transform: scale(.9); }
+.gnav.is-scrolled { box-shadow: 0 8px 24px -20px rgb(0 0 0 / .35); transition: box-shadow 240ms var(--ease-standard), border-color 160ms var(--ease-standard); }
+
+/* 14 · โครงรอโหลดภาพ ---------------------------------------------------------- */
+/* skeleton ภาพ: พื้นเทานิ่ง (--skel-fill-soft) ขนาดเท่ากรอบภาพ ไม่มีแสงวิ่ง · ภาพจริงจางเข้า (--skel-reveal) */
+.m-sk { background: var(--skel-fill-soft) !important; }
+.m-sk > img, .m-sk > video { opacity: 0; }
+.cp-fig.m-sk > img, .cp-fig.m-sk > video { width: 100%; min-height: 220px; aspect-ratio: 16 / 10; }
+.m-skin { animation: m-skin var(--skel-reveal) both; }
+@keyframes m-skin { from { opacity: 0; } }
+
+/* 15 · ภาพในส่วนโชว์ภาพเลื่อนช้ากว่าหน้า (เบราว์เซอร์ที่รองรับ scroll timeline) ---- */
+@supports (animation-timeline: view()) {
+  .m-on .cp-show img, .m-on .dl-th img { animation: m-par linear both; animation-timeline: view(); }
+  @keyframes m-par { from { translate: 0 -14px; } to { translate: 0 14px; } }
+}
+
+@media (prefers-reduced-motion: reduce) { .gl-ind, .gnav .in > :first-child { transition: none; } .m-skin { animation: none; } }
+
+/* 16 · เลื่อนแบบ Apple: เนื้อหาขึ้นตามระยะที่เลื่อน (ช้า นุ่ม เท่ากันทุกส่วน) · ชิ้นในแถวเดียวกันขึ้นทีละชิ้นจากซ้ายไปขวา
+   ใช้ได้ในเบราว์เซอร์ที่รองรับ scroll timeline (Chrome · Edge) · ที่ไม่รองรับใช้แบบเดิม (ข้อ 2) */
+@supports (animation-timeline: view()) {
+  .m-on [data-rv]:not(.m-rise):not(.m-mask):not(.is-in),
+  .m-on [data-rv-stagger]:not(.is-in) > * { opacity: 1; transform: none; }
+  .m-on [data-rv]:not(.m-rise):not(.m-mask):not(.pc-l),
+  .m-on [data-rv-stagger] > * {
+    transition: none;
+    animation: m-scroll linear both; animation-timeline: view();
+    /* จบเร็วพอ: หยุดเลื่อนกลางทางแล้วชิ้นไม่ค้างครึ่งๆ ต่างระดับกันจนดูเหมือนบั๊ก (ชิ้นสุดท้ายเสร็จเมื่อขึ้นมา ~30% ของจอ) */
+    animation-range: entry calc(var(--sq, 0) * 3%) cover calc(14% + var(--sq, 0) * 3%);
+  }
+  .m-on [data-rv-stagger] > :nth-child(2) { --sq: 1; } .m-on [data-rv-stagger] > :nth-child(3) { --sq: 2; }
+  .m-on [data-rv-stagger] > :nth-child(4) { --sq: 3; } .m-on [data-rv-stagger] > :nth-child(5) { --sq: 4; }
+  .m-on [data-rv-stagger] > :nth-child(6) { --sq: 5; } .m-on [data-rv-stagger] > :nth-child(7) { --sq: 6; }
+  .m-on [data-rv-stagger] > :nth-child(n+6) { --sq: 5; }
+  /* ป้ายช่วงของ user flow (In LINE · In the web app) อยู่นิ่ง ไม่ขึ้นตามทีละชิ้น */
+  .m-on [data-rv-stagger] > .fl-ln { animation: none; opacity: 1; transform: none; }
+  @keyframes m-scroll { from { opacity: 0; transform: translateY(32px) scale(.98); } to { opacity: 1; transform: none; } }
+}
+
+/* 17 · จอแรกตอนเปิดหน้า: ชิ้นที่อยู่ในจออยู่แล้วขึ้นตามลำดับแบบนับเวลา (แบบเลื่อนตามระยะจะเห็นนิ่งตั้งแต่แรก) */
+.m-on .m-first { animation: m-first 640ms cubic-bezier(.2,0,0,1) both !important; animation-timeline: auto !important; animation-delay: calc(200ms + var(--fi, 0) * 70ms) !important; }
+@keyframes m-first { from { opacity: 0; transform: translateY(20px); filter: blur(4px); } }

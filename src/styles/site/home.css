@@ -118,8 +118,8 @@
 :where(.pg-home) .xp-i{border-bottom:1px solid var(--border);transition:background-color 120ms var(--ease-standard)}
 /* ชี้/โฟกัสหัวแถว = ไฮไลต์ทั้งชิ้น (หัว + รายละเอียดที่กางอยู่) ชิดเส้นคั่นเหมือนรายการผลงาน */
 :where(.pg-home) .xp-i:has(>.xp-b:hover){background:color-mix(in srgb,var(--muted) 50%,transparent)}
-:where(.pg-home) .xp-i:has(>.xp-b:focus-visible){outline:2px solid var(--input-ring);outline-offset:-2px}
-:where(.pg-home) .xp-b{width:100%;display:grid;grid-template-columns:140px minmax(0,1fr) auto 24px;align-items:baseline;gap:16px;padding:18px 8px;margin:0;border:0;background:none;border-radius:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+:where(.pg-home) .xp-i:has(>.xp-b:focus-visible){outline:2px solid var(--ink);outline-offset:-2px}
+:where(.pg-home) .xp-b{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:start;gap:16px;padding:18px 8px;margin:0;border:0;background:none;border-radius:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 :where(.pg-home) .xp-b:focus-visible{outline:none}
 :where(.pg-home) .xp-y{font:var(--body-sm);color:var(--text-2);font-variant-numeric:tabular-nums}
 :where(.pg-home) .xp-t b{font:var(--title-md)}:where(.pg-home) .xp-c{display:block;font:var(--body-sm);color:var(--text-2);margin-top:2px}
@@ -128,7 +128,7 @@
 :where(.pg-home) .xp-b[aria-expanded=true] .xp-chev{transform:rotate(180deg)}
 :where(.pg-home) .xp-p{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 280ms var(--ease-standard),opacity 160ms}
 :where(.pg-home) .xp-p.open{grid-template-rows:1fr;opacity:1;transition:grid-template-rows 320ms var(--ease-standard),opacity 240ms 60ms}
-:where(.pg-home) .xp-pi{overflow:hidden;min-height:0;padding:0 8px 0 164px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+:where(.pg-home) .xp-pi{overflow:hidden;min-height:0;padding:0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
 :where(.pg-home) .xp-p.open .xp-pi{padding-bottom:22px;padding-top:2px}
 :where(.pg-home) .xp-g{min-width:0}:where(.pg-home) .xp-gl{font:500 12px/1.4 var(--font-sans);color:var(--text-2);margin:0 0 6px}
 :where(.pg-home) .xp-pts{margin:0;padding-left:18px;font:var(--body-sm);color:var(--ink)}:where(.pg-home) .xp-pts li+li{margin-top:4px}
@@ -140,11 +140,13 @@
 /* ป้ายข้อมูลตัวอย่าง: ส่วนที่เนื้อหายังแต่งขึ้น ติดป้ายเดียวใต้หัวส่วน (honest copy · decisions #92) */
 :where(.pg-home) .mock-note{margin:8px 0 0}:where(.pg-home) .wk-head .tbd-tag{align-self:center}
 @media (prefers-reduced-motion:reduce){:where(.pg-home) .xp-p,:where(.pg-home) .xp-chev{transition:none}}
-@media (max-width:720px){:where(.pg-home) .xp-b{grid-template-columns:minmax(0,1fr) 24px;gap:2px 12px}:where(.pg-home) .xp-y{grid-column:1;order:-1}:where(.pg-home) .xp-t{grid-column:1}:where(.pg-home) .xp-k{grid-column:1;text-align:left}:where(.pg-home) .xp-chev{grid-column:2;grid-row:2}:where(.pg-home) .xp-pi{padding-left:8px;grid-template-columns:minmax(0,1fr)}:where(.pg-home) .xp-dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){:where(.pg-home) .xp-b{gap:12px}:where(.pg-home) .xp-pi{padding-left:8px!important;grid-template-columns:minmax(0,1fr)}:where(.pg-home) .xp-dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* มือถือ: ตำแหน่งย่อยใต้บริษัทยังเยื้องตามชื่อตำแหน่ง เส้นไทม์ไลน์จะได้ไม่พาดทับข้อความ */
+@media (max-width:720px){:where(.pg-home) .xp-sub .xp-pi{padding-left:52px!important}}
 
 /* hero: คำเกริ่น + ทักษะเด่น + ปีประสบการณ์ (decisions #85) */
 :where(.pg-home) .hero-lede{font:var(--body-lg);color:var(--text-2);max-width:600px;margin:20px 0 0;text-wrap:pretty}
-:where(.pg-home) .hero-sk{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0}
+:where(.pg-home) .hero-sk{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0;padding:0}
 :where(.pg-home) .hero-sk li{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:var(--radius-full);border:1px solid var(--border-control);font:400 13px/1 var(--font-sans);color:var(--ink)}
 :where(.pg-home) .hero-note{font:var(--body-sm);color:var(--text-2)}
 :where(.pg-home) .hero .hero-row{margin-top:32px}
@@ -169,8 +171,8 @@
 /* วิธีทำงาน: 1–5 ขั้นแถวเดียว · 6–10 ขั้นแบ่งสองแถวให้เท่ากัน (6 = 3+3, 8 = 4+4, 10 = 5+5 เลขคี่แถวบนมากกว่า 1) แผงรายละเอียดอยู่ใต้ทั้งสองแถว */
 @media (min-width:721px){
   :where(.pg-home) .pc-l{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));row-gap:var(--space-2)}
-  :where(.pg-home) .pc-l[data-rows="2"] .pc-s.pc-r2 .pc-b{grid-row:2}
-  :where(.pg-home) .pc-l[data-rows="2"] .pc-p{grid-row:3}
+  :where(.pg-home) .pc-l[data-rows="2"] .pc-s.pc-r2 .pc-b{grid-row:var(--r,2)}
+  :where(.pg-home) .pc-l[data-rows="2"] .pc-p{grid-row:calc(var(--rows,2) + 1)}
   :where(.pg-home) .pc-l[data-rows="2"] .pc-s.pc-end .pc-b::before,:where(.pg-home) .pc-l[data-rows="2"] .pc-s.pc-end .pc-b::after{display:none}
   :where(.pg-home) .pc-sm{max-width:none}
 }
@@ -178,3 +180,124 @@
 :where(.pg-home) .wk-ds{margin:var(--space-1) 0 0;max-width:60ch;font:var(--body-sm);color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 :where(.pg-home) .wk-li .wk-tags{margin-top:var(--space-2)}
 @media (prefers-reduced-motion:reduce){:where(.pg-home) .wk-ov,:where(.pg-home) .wk-ovgo .ms{transition:none}}
+
+/* ส่วนบนสุดแบบ D: ชื่อนำ · สถานะบรรทัดสอง · ข้อมูลย่อเป็นไอคอน · ทักษะฝั่งขวา (ข้อเสนอรอบ ธ.ค. 2026) */
+:where(.pg-home) .hero.hero-d{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+:where(.pg-home) .hero-main{min-width:0}
+:where(.pg-home) .hero-side{min-width:0;padding-top:12px}
+:where(.pg-home) .hero-side .hero-skg,:where(.pg-home) .hero-side>.hero-sk{margin:0}
+:where(.pg-home) .hero-side .hero-skg{gap:24px}
+:where(.pg-home) .hero-side .hero-skr{grid-template-columns:minmax(0,1fr);gap:10px}
+:where(.pg-home) .hero-side .hero-skl{padding:0}
+:where(.pg-home) .hero-id{gap:20px}
+:where(.pg-home) .hero-id .hero-av{width:72px;height:72px;font-size:28px;margin:0}
+:where(.pg-home) .hero-idt{display:flex;flex-direction:column;gap:8px;min-width:0}
+:where(.pg-home) .hero-idt>b{font:var(--display-lg);letter-spacing:-0.02em;color:var(--ink);overflow-wrap:anywhere}
+:where(.pg-home) .hero-idt .hero-st{gap:6px 16px;font:var(--body-md);color:var(--ink)}
+:where(.pg-home) .hero-sti{display:inline-flex;align-items:center;gap:8px}
+:where(.pg-home) .hero .hero-sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:20px 0 0;max-width:none;font:var(--body-md);color:var(--text-2)}
+:where(.pg-home) .hero-si{display:inline-flex;align-items:center;gap:6px}
+:where(.pg-home) .hero-si .ms{font-size:18px}
+:where(.pg-home) .hero-main h1{font:var(--display-md);margin-top:28px}
+:where(.pg-home) .hero-main h1 .hl.hl-2{font:var(--headline-lg)}
+:where(.pg-home) .hero-main h1 .hl.hl-3{font:var(--headline-md)}
+:where(.pg-home) .hero-main .hero-row{border-top:0;padding-top:0;margin-top:28px}
+@media (max-width:900px){:where(.pg-home) .hero.hero-d{grid-template-columns:minmax(0,1fr);gap:32px}:where(.pg-home) .hero-side{padding-top:0}}
+@media (max-width:600px){:where(.pg-home) .hero-id .hero-av{width:56px;height:56px;font-size:22px}:where(.pg-home) .hero-idt>b{font:var(--display-md)}}
+
+/* ทักษะเกินกำหนด ย่อเป็นปุ่ม +N กดแล้วกาง */
+:where(.pg-home) .hero-sk:not(.sk-open) .sk-more,:where(.pg-home) .xp-sk:not(.sk-open) .sk-more{display:none}
+:where(.pg-home) .hero-sk li.sk-xl{padding:0;border:0;height:auto}
+:where(.pg-home) .sk-x{appearance:none;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:var(--radius-full);border:1px solid var(--border-control);background:transparent;font:500 13px/1 var(--font-sans);color:var(--text-2);cursor:pointer;transition:background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-standard)}
+:where(.pg-home) .sk-x:hover{background:var(--muted);color:var(--ink)}
+:where(.pg-home) .sk-x:active{background:var(--selected);transform:scale(.96)}
+:where(.pg-home) .sk-x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:where(.pg-home) .xp-sk .sk-x{height:26px;padding:0 10px;font-size:12px}
+@media (prefers-reduced-motion:reduce){:where(.pg-home) .sk-x{transition:none}}
+
+/* ประสบการณ์ · การศึกษา แบบ 2: ไม่มีคอลัมน์วันที่ · บรรทัดเล็กใต้ชื่อ (บริษัท · ประเภท · ช่วงเวลา) · ตำแหน่งในบริษัทเดียวกันต่อกันด้วยเส้นใต้โลโก้ */
+:where(.pg-home) .xp-m{display:block;font:var(--body-sm);color:var(--text-2);margin-top:2px;font-variant-numeric:tabular-nums}
+:where(.pg-home) .xp-b{align-items:center}:where(.pg-home) .xp-chev{align-self:center;margin-top:0}
+:where(.pg-home) .xp-i.has-lg .xp-pi{padding-left:60px}
+:where(.pg-home) .xp-co{border-bottom:1px solid var(--border)}
+:where(.pg-home) .xp-coh{padding:18px 8px 4px}
+:where(.pg-home) .xp-coh .xp-t b{font:var(--title-md)}
+:where(.pg-home) .xp-sub{border-top:0}
+:where(.pg-home) .xp-sub>.xp-i{border-bottom:0;position:relative}
+:where(.pg-home) .xp-sub>.xp-i::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:1px;background:var(--border)}
+:where(.pg-home) .xp-sub>.xp-i:last-child::before{bottom:auto;height:30px}
+:where(.pg-home) .xp-sub .xp-b{position:relative}
+:where(.pg-home) .xp-sub .xp-b::before{content:"";position:absolute;left:24px;top:26px;width:9px;height:9px;border-radius:50%;box-sizing:border-box;background:var(--background);border:1.5px solid var(--text-2)}
+:where(.pg-home) .xp-sub .xp-t{padding-left:52px}
+:where(.pg-home) .xp-sub .xp-pi{padding-left:60px}
+:where(.pg-home) .xp-sub .xp-pts{list-style-type:circle}
+:where(.pg-home) .xp-hon{color:var(--text-2);font:var(--body-sm)}
+
+/* แท็กที่ตรงกับตัวกรอง: พื้นขาวทึบ มีเครื่องหมายถูก */
+:where(.pg-home) .wk-ovt span.hit{background:#fff;border-color:#fff;color:#16181d;gap:2px;padding-left:6px}
+:where(.pg-home) .wk-ovt span.hit .ms{font-size:16px;line-height:1;font-style:normal;color:inherit}
+
+/* ---------- เปิดพอร์ตแบบวงผลงาน (site.intro = 'stage') · ref วงม้าหมุน 3D · เจ้าของเคาะ ธ.ค. 2026 ----------
+   ม่านพื้นสว่างเฉพาะเปิดครั้งแรก: ตำแหน่ง/ที่อยู่ → ชื่อเขียนลายมือ (สีเข้ม) · ใต้ชื่อเป็นวงปกงานที่ปักหมุดหมุนรอบแกน → ม่านยกขึ้น
+   ระหว่างม่านอยู่ หน้าแรกจริงหยุดรอ (html.st-hold) แล้วค่อยขึ้นตามจังหวะเดิมหลังม่านยก */
+:where(.pg-home) .st-ov{--cw:clamp(124px,15vw,208px);position:fixed;inset:0;z-index:60;overflow:hidden;background:var(--background);color:var(--ink)}
+:where(.pg-home) .st-scene{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 30%;pointer-events:none}
+:where(.pg-home) .st-rw{position:absolute;left:50%;top:60%;width:0;height:0;transform-style:preserve-3d}
+:where(.pg-home) .st-ring{position:absolute;transform-style:preserve-3d;animation:st-spin 46s linear infinite}
+:where(.pg-home) .st-c{position:absolute;left:calc(var(--cw) / -2);top:calc(var(--cw) * -.625);width:var(--cw);aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:0 24px 48px -12px rgb(0 0 0 / .28),inset 0 0 0 1px rgb(255 255 255 / .14);backface-visibility:hidden;-webkit-box-reflect:below 12px linear-gradient(transparent 72%,rgb(0 0 0 / .16))}   /* ใบด้านหลังวงไม่โชว์ · มีเงาสะท้อนบนพื้น */
+/* มิติ: ใบที่หมุนออกด้านข้างจางเข้าหาพื้นหลัง ใบหน้าสุดสว่างสุด (หน่วงเวลาตามตำแหน่งในวง ให้ตรงกับการหมุน) */
+:where(.pg-home) .st-c::after{content:"";position:absolute;inset:0;background:var(--background);pointer-events:none;animation:st-shd 46s linear infinite;animation-delay:calc((var(--p) - 1) * 46s)}
+:where(.pg-home) .st-c::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .28) 50%,transparent 65%) no-repeat;background-size:250% 100%;pointer-events:none;animation:st-sheen 46s linear infinite;animation-delay:calc((var(--p) - 1) * 46s)}   /* แสงวาบผ่านตอนใบหมุนผ่านหน้า */
+:where(.pg-home) .st-c img{display:block;width:100%;height:100%;object-fit:cover}
+:where(.pg-home) .st-in{--top:clamp(64px,13vh,120px);--fs:clamp(28px,7vw,92px);position:absolute;left:0;right:0;top:var(--top);display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px;text-align:center}
+:where(.pg-home) .st-eb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:0;font:var(--body-md);color:var(--text-2)}
+:where(.pg-home) .st-eb>span{display:inline-flex;align-items:center;gap:6px}
+:where(.pg-home) .st-eb .ms{font-size:20px}
+:where(.pg-home) .st-ov .st-name{margin:0;font-family:var(--font-hand),var(--font-sans);font-weight:600;font-size:var(--fs);line-height:1.15;color:var(--ink);white-space:nowrap}   /* บรรทัดเดียวเสมอ: ย่อตามจอ */
+:where(.pg-home) .st-w{display:inline-block;white-space:nowrap}
+:where(.pg-home) .st-lt{display:inline-block}
+:where(.pg-home) .st-skip{position:absolute;right:20px;bottom:20px;display:inline-flex;align-items:center;height:36px;padding:0 16px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:500 13px/1 var(--font-sans);cursor:pointer}
+:where(.pg-home) .st-wait .st-rw,:where(.pg-home) .st-wait .st-in{visibility:hidden}
+@media (max-width:600px){:where(.pg-home) .st-scene{perspective:1000px}:where(.pg-home) .st-rw{top:62%}:where(.pg-home) .st-in{--top:24vh}}   /* มือถือ: ชื่อกับวงชิดกันขึ้น ไม่เว้นช่องกลางจอ */
+
+@keyframes st-shd{0%,100%{opacity:0}10%,90%{opacity:.12}25%,75%{opacity:.5}50%{opacity:.75}}
+@keyframes st-sheen{0%{background-position:100% 0}8%{background-position:0 0}92%{background-position:200% 0}100%{background-position:100% 0}}
+@keyframes st-spin{from{transform:rotateX(-12deg) rotateY(0deg)}to{transform:rotateX(-12deg) rotateY(-360deg)}}
+@keyframes st-up{from{transform:translateY(calc(50vh - var(--top) - var(--fs) * .575))}}
+@keyframes st-ringin{from{opacity:0;transform:translateY(80px) scale(.85)}}
+@keyframes st-write{from{clip-path:inset(-25% 100% -35% -6%)}to{clip-path:inset(-25% -12% -35% -6%)}}
+@keyframes st-in{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+@keyframes st-lift{to{transform:translateY(-100%)}}
+/* ลำดับ: ชื่อเขียนกลางจอ → เลื่อนขึ้นไปที่ของมัน → วงผลงานลอยขึ้นจากด้านล่าง → ตำแหน่ง/ที่อยู่ขึ้นใต้ชื่อ */
+:where(.pg-home) .st-play .st-in{animation:st-up 800ms cubic-bezier(.65,0,.35,1) var(--wd) both}
+:where(.pg-home) .st-play .st-rw{animation:st-ringin 1200ms cubic-bezier(.22,1,.36,1) calc(var(--wd) + 300ms) both}
+:where(.pg-home) .st-play .st-eb{animation:st-in 800ms cubic-bezier(.22,1,.36,1) calc(var(--wd) + 700ms) both}
+:where(.pg-home) .st-play .st-lt{animation:st-write 200ms linear calc(700ms + var(--n) * 65ms) both}
+:where(.pg-home) .st-ov.st-out{animation:st-lift 900ms cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}
+/* หน้าแรกจริงหยุดรอใต้ม่าน แล้วเริ่มนับจังหวะเข้าหน้าใหม่ตอนม่านยก */
+html.st-hold{overflow:hidden}
+html.st-hold :where(.pg-home) .hero [data-hs],html.st-hold :where(.pg-home) .hero .hl>span{animation-play-state:paused}
+
+/* ---------- ตำแหน่งเหนือชื่อ · โลโก้เครื่องมือวงกลม (Hero F · เจ้าของเคาะ ธ.ค. 2026) ---------- */
+:where(.pg-home) .hero-sk li.sk-lg{position:relative;width:40px;height:40px;padding:0;margin-right:2px;justify-content:center;border:0;border-radius:50%;background:none}   /* โลโก้วงกลมล้วน ไม่มีกรอบ (เจ้าของขอ ธ.ค. 2026) */
+:where(.pg-home) .hero-sk li.sk-lg img{width:40px;height:40px;object-fit:cover;border-radius:50%}   /* ไอคอนแอปพื้นเต็ม (Figma · Jira ฯลฯ) ตัดเป็นวงกลม */
+:where(.pg-home) .hero-sk li.sk-lg-t{background:none}   /* โลโก้พื้นใส (Notion · ChatGPT · Gemini) ไม่มีวงรอง (เจ้าของขอ ธ.ค. 2026) */
+:where(.pg-home) .hero-sk li.sk-lg-t img{width:32px;height:32px;object-fit:contain;border-radius:0}
+:root[data-theme="dark"] :where(.pg-home) .hero-sk li.sk-lg-k img{filter:invert(1)}   /* โลโก้สีดำ (Notion · ChatGPT) กลับเป็นขาวในธีมมืด ไม่จมพื้น */
+:where(.pg-home) .hero-sk li.sk-lg-e{width:auto;height:28px;padding:0 12px 0 6px;gap:6px;border:1px solid var(--border-control);border-radius:var(--radius-full);background:none}
+:where(.pg-home) .hero-sk li.sk-lg-e img{width:18px;height:18px}
+:where(.pg-home) .hero-sk li.sk-lg[data-name]::after{content:attr(data-name);position:absolute;z-index:5;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;background:var(--tooltip-bg);color:var(--tooltip-fg);font:var(--tooltip-font);padding:var(--tooltip-pad);border-radius:var(--tooltip-radius);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 120ms,visibility 0s 120ms}
+:where(.pg-home) .hero-sk li.sk-lg[data-name]:hover::after{opacity:1;visibility:visible;transition:opacity 120ms}
+.m-on :where(.pg-home) .hero-sk li.sk-lg{transition:transform 200ms var(--ease-emphasized)}
+.m-on :where(.pg-home) .hero-sk li.sk-lg:hover{transform:translateY(-3px)}
+/* โลโก้เด้งเข้าทีละวงตอนเปิดหน้า */
+.m-on :where(.pg-home) .hero-sk li.sk-lg:not(.sk-more){animation:st-pop 420ms var(--ease-emphasized) both;animation-delay:calc(700ms + var(--li, 0) * 60ms)}
+html.st-hold :where(.pg-home) .hero-sk li.sk-lg{animation-play-state:paused}
+@keyframes st-pop{from{opacity:0;transform:scale(.6)}}
+
+/* โหมดปุ่มดำ (html.pf-ink): ลิงก์เป็นสีตัวหนังสือ จึงขีดเส้นใต้ให้รู้ว่ากดได้ */
+html.pf-ink :is(.link,.cs-link,.xp-rel,.wk-jump){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+html.pf-ink :is(.link,.cs-link,.xp-rel,.wk-jump):hover{text-decoration-thickness:2px}
+
+/* overlay การ์ดงาน: ทับทั้งการ์ดด้วยพื้นทึบ + เบลอ ข้อความบนปกจะไม่ซ้อนกับข้อความ overlay ตอนการ์ดแคบ (บั๊กที่เจ้าของเจอ ธ.ค. 2026) */
+:where(.pg-home) .wk-ov{background:color-mix(in srgb,var(--scrim-media) 100%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

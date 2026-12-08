@@ -105,7 +105,7 @@
   --ease-standard: cubic-bezier(.2,0,0,1); --ease-enter: cubic-bezier(0,0,0,1);
   --ease-exit: cubic-bezier(.3,0,1,1); --ease-emphasized: cubic-bezier(.05,.7,.1,1);
   /* ลูกเล่น (core/motion.css · patterns/motion.md) */
-  --rv-dist: 16px; --rv-dur: 600ms; --rv-stagger: 60ms;           /* ลอยขึ้นตอนเลื่อนถึง */
+  --rv-dist: 32px; --rv-dur: 800ms; --rv-stagger: 90ms;           /* ลอยขึ้นตอนเลื่อนถึง */
   --hl-dur: 820ms; --hl-gap: 110ms;                                /* หัวข้อ hero ยกขึ้นทีละบรรทัด */
   --track-draw: 700ms; --track-gap: 120ms;                         /* เส้นเวลาค่อยๆ ลาก */
   --ripple-dur: 480ms; --ripple-alpha: 16%;                        /* ระลอกตอนกด (Material) */

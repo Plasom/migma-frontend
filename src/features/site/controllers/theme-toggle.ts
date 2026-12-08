@@ -11,6 +11,13 @@ export function themeToggle(): void {
     if (r.getAttribute('data-theme') === v) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       r.setAttribute('data-theme', v);
+    } else if ('startViewTransition' in document) {
+      /* วงขยายจากปุ่ม (View Transitions) */
+      const rc = btn.getBoundingClientRect(), x = rc.left + rc.width / 2, y = rc.top + rc.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const dd = document as Document & { startViewTransition: (cb: () => void) => { ready: Promise<void> } };
+      dd.startViewTransition(() => r.setAttribute('data-theme', v)).ready.then(() => {
+        r.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 560, easing: 'cubic-bezier(.2,0,0,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(() => {});
     } else {
       r.classList.add('pf-thm');
       r.setAttribute('data-theme', v);

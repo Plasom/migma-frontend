@@ -12,7 +12,7 @@ export const SAMPLE_PORTFOLIO: Portfolio = {
     lede: 'เริ่มจากคุยกับผู้ใช้ แล้วออกแบบด้วย design system ที่ทีม dev หยิบไปทำต่อได้ทันที ทั้งแอปมือถือและเว็บ', ledeDraft: true,
     skills: ['UX research', 'UI design', 'Design system', 'Prototyping', 'Figma'],
     location: '',
-    status: 'open',             /* open · freelance · closed */
+    status: 'open',             /* open · freelance · both · closed */
     resume: ''
   },
   works: [

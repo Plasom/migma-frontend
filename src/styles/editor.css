@@ -896,3 +896,30 @@ html.thm,html.thm *{transition:background-color 160ms var(--ease-standard),color
 .wk-proj-cat{display:inline-block;padding:1px 6px;font-size:11px;font-weight:500;border-radius:var(--radius-full,9999px);background:var(--muted);color:var(--text-2);border:1px solid var(--border)}
 .wk-proj-sum{font:var(--caption);color:var(--text-2);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+
+/* เลือกไอคอนลิงก์ (Iconify · ธ.ค. 2026) */
+.ico-if{display:inline-block;width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.lk-ics{display:flex;flex-wrap:wrap;gap:8px}
+.lk-ic{gap:8px}
+.lk-ic .ms{font-size:20px}
+.ico-dg{width:min(520px,92vw)}
+.ico-tabs{margin:4px 0 12px}
+.ico-q{width:100%;margin-bottom:12px}
+.ico-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:min(46vh,360px);overflow:auto;padding:2px}
+.ico-o{display:grid;place-items:center;height:48px;border:0;border-radius:12px;background:var(--muted);color:var(--ink);cursor:pointer;transition:background-color 160ms var(--ease-standard)}
+.ico-o:hover{background:var(--selected)}
+.ico-o:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ico-o .ico-if{width:24px;height:24px}
+
+/* บทในแผง case กาง/ยุบได้ */
+.chap-h .chap-n{flex:none;font:var(--body-sm);color:var(--text-2);white-space:nowrap}
+.chap-x .ms{transition:transform var(--duration-base) var(--ease-standard)}
+.chap-x[aria-expanded=true] .ms{transform:rotate(180deg)}
+.chap.closed .chap-body{display:none}
+@media (prefers-reduced-motion:reduce){.chap-x .ms{transition:none}}
+.ico-im{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
+.ico-up{margin-right:auto}
+.blk-sub{margin:var(--space-4) 0 var(--space-2);font:var(--title-sm,var(--title-md));color:var(--ink)}
+.gal-more{margin:4px 0 12px;border-radius:12px;background:var(--muted);padding:4px 14px}
+.gal-more>summary{cursor:pointer;padding:10px 0;font:500 14px/1.3 var(--font-sans);color:var(--ink)}
+.gal-more[open]>summary{margin-bottom:6px}
