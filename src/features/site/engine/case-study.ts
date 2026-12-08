@@ -236,12 +236,12 @@ function show(k){
  var cid=function(pi,i){return (pi?'p'+(pi+1):'')+'ch'+(i+1)};
  var tocCh=function(x,pi){return (P[x].chapters||[]).map(function(c,i){return '<li><a class="cp-tr" href="#'+cid(pi,i)+'" data-ch="'+cid(pi,i)+'"><span class="cp-no">'+(i+1)+'</span><span class="cp-tt" title="'+esc(c.t)+'">'+esc(c.t)+'</span></a></li>'}).join('')};
  document.getElementById('cpToc').innerHTML=multi?ids.map(function(x,pi){return '<li><a class="cp-tp" href="#part'+(pi+1)+'" data-part="part'+(pi+1)+'"><small>ตอน '+(pi+1)+'</small><span class="cp-tt">'+esc(pn(x,pi))+'</span></a><ol>'+tocCh(x,pi)+'</ol></li>'}).join(''):tocCh(hk,0);
- body.innerHTML=ids.map(function(x,pi){var c0=P[x];CUR=c0;c0.chapters=c0.chapters||[];var base=x==='_t'?'':'cases.'+x;
+ body.innerHTML=lazyH(ids.map(function(x,pi){var c0=P[x];CUR=c0;c0.chapters=c0.chapters||[];var base=x==='_t'?'':'cases.'+x;
   var head=pi?'<header class="cp-part" id="part'+(pi+1)+'" data-case="'+esc(x)+'"><p class="cp-kind"><span class="cp-pn" aria-hidden="true">'+(pi+1)+'</span>ตอน '+(pi+1)+' จาก '+ids.length+(c0.real?'':' <i class="tbd-tag cp-mock">ข้อมูลตัวอย่าง</i>')+'</p><h2 class="cp-pt" id="part'+(pi+1)+'h" tabindex="-1"><span'+(BP=base,pe(base+'.title'))+'>'+esc(pn(x,pi))+'</span></h2>'+(c0.sum?'<p class="cp-sum"><span'+pe(base+'.sum',1)+'>'+esc(c0.sum)+'</span></p>':'')+(function(){var h=metaRows(c0,false,base);return h?'<dl class="cp-meta">'+h+'</dl>':''})()+'</header>':'';
   return head+c0.chapters.map(function(c,i){var id=cid(pi,i);BP=base;
    return '<section class="cp-ch"'+(ED0?'':' data-rv')+' id="'+id+'" data-case="'+esc(x)+'" data-ci="'+i+'" aria-labelledby="'+id+'h"><h2 id="'+id+'h" tabindex="-1"><span>'+(i+1)+'</span><b class="cp-ct"'+pe(base+'.chapters.'+i+'.t')+'>'+esc(c.t)+'</b></h2>'+cgrid(c.b||[],base?base+'.chapters.'+i+'.b.':'')+(ED0&&base&&PF&&PF.pa?'<div class="cp-adds">'+PF.pa(base+'.chapters.'+i+'.b','เพิ่มย่อหน้า','p')+PF.pa(base+'.chapters.'+i+'.b','เพิ่มหัวข้อย่อย','h')+PF.pa(base+'.chapters.'+i+'.b','เพิ่มคำพูดผู้ใช้','quote')+'</div>':'')+'</section>'}).join('')+(ED0&&base&&PF&&PF.pa?'<div class="cp-adds">'+PF.pa(base+'.chapters','เพิ่มบทในตอนนี้','chap')+'</div>':'')}).join('')+
-  upNext(W,WS);
- CUR=d;BP='';
+  upNext(W,WS));
+ CUR=d;BP='';lazyVid(body);
  body.querySelectorAll('.ba').forEach(function(b){var r=b.querySelector('input');function u(){b.style.setProperty('--x',r.value+'%');r.setAttribute('aria-valuetext','ภาพก่อนแก้ '+r.value+'% · ภาพหลังแก้ '+(100-r.value)+'%')}r.addEventListener('input',u);u()});
  body.querySelectorAll('.cp-vbtn').forEach(function(v){v.onclick=function(){var e=v.dataset.emb;if(!e){window.open(v.dataset.href,'_blank','noopener');return}v.outerHTML='<div class="cp-vframe"><iframe src="'+esc(e)+'" title="วิดีโอ" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>'}});
  body.querySelectorAll('.cp-gi').forEach(function(g){g.onclick=function(){var d=document.createElement('div');d.className='cp-lbx';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','ภาพขนาดใหญ่');d.innerHTML='<img src="'+esc(g.dataset.src)+'" alt=""><button type="button" class="cp-lbx-x" aria-label="ปิด"><span class="ms" aria-hidden="true">close</span></button>';document.body.appendChild(d);var x=d.querySelector('button');x.focus();var cl=function(){d.remove();g.focus()};x.onclick=cl;d.onclick=function(e){if(e.target===d)cl()};d.onkeydown=function(e){if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();if(e.key==='Escape')cl()}}}});
@@ -259,6 +259,12 @@ function show(k){
 /* ท้ายเคส: งานถัดไป (การ์ดใหญ่) + งานอื่นอีก 2 ชิ้น ให้กดอ่านต่อได้ทันที (เจ้าของเคาะ ธ.ค. 2026 · แบบ A)
    ถัดไป = ชิ้นต่อจากงานนี้ตามลำดับในหน้าผลงาน (วนกลับต้นรายการ) · อีก 2 = ปักหมุดก่อน แล้วหมวดเดียวกัน แล้วที่เหลือ · ข้ามงานที่ไม่มีปก
    ผลงานชิ้นเดียว = ไม่มีส่วนนี้ */
+/* โหลดเร็ว (เจ้าของขอ ธ.ค. 2026): รูปในเนื้อหาโหลดเมื่อเลื่อนใกล้ถึง (2 รูปแรกโหลดทันที) · วิดีโอเล่นวนเริ่มโหลด/เล่นเมื่อเห็น หยุดเมื่อพ้นจอ */
+function lazyH(h){var n=0;return String(h).replace(/<img (?![^>]*\bloading=)/g,function(){return n++<2?'<img decoding="async" ':'<img loading="lazy" decoding="async" '}).replace(/<video ([^>]*?) autoplay muted loop preload="metadata"/g,'<video $1 data-ap muted loop preload="none"')}
+function lazyVid(root){var vs=root.querySelectorAll('video[data-ap]');if(!vs.length)return;
+ if(!('IntersectionObserver' in window)){vs.forEach(function(v){v.preload='auto';v.play&&v.play().catch(function(){})});return}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){v.preload='auto';var p=v.play&&v.play();p&&p.catch&&p.catch(function(){})}else if(!v.paused)v.pause()})},{rootMargin:'200px 0px'});
+ vs.forEach(function(v){io.observe(v)})}
 function upNext(W,WS){var L=WS.filter(function(w){return w!==W&&w.cover&&w.title});if(!L.length)return '';
  var i0=W?WS.indexOf(W):-1,nx=null;for(var j=1;j<=WS.length&&!nx;j++){var c=WS[(i0+j+WS.length)%WS.length];if(L.indexOf(c)>=0)nx=c}nx=nx||L[0];
  var cat=W&&W.cat,rest=L.filter(function(w){return w!==nx}).map(function(w,i){return {w:w,s:(w.pinned?2:0)+(cat&&w.cat===cat?1:0),i:i}}).sort(function(a,b){return b.s-a.s||a.i-b.i}).slice(0,2).map(function(x){return x.w});
