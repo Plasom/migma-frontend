@@ -1,7 +1,10 @@
 /** โครงหน้าผลงานทั้งหมด (ย้ายมาจาก markup ของต้นแบบ) · เนื้อหาในแต่ละส่วนวาดโดย engine ตอนเปิดหน้า */
+import { PREVIEW_BASE } from '@/lib/routes';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 
 export function WorkShell({ base }: { base?: string } = {}) {
+  /* ลิงก์กลับหน้าแรกตามชุดหน้าที่อยู่ (ดู CaseShell) */
+  const home = base || PREVIEW_BASE;
   return (
     <>
       <SiteHeader page="work" base={base} />
@@ -9,13 +12,13 @@ export function WorkShell({ base }: { base?: string } = {}) {
       {" "}
       <section id="work" className="wk wk-page" data-mode="all">
         {" "}
-        <a className="wk-back" href="/site"><span className="ms" aria-hidden="true">{"arrow_back"}</span>{"หน้าแรก"}</a>
+        <a className="wk-back" href={home}><span className="ms" aria-hidden="true">{"arrow_back"}</span>{"หน้าแรก"}</a>
         {" "}
         <div className="wk-head">
           <h1>{"ผลงานทั้งหมด"}</h1>
           <span className="wk-n" id="wkN" aria-live="polite">{"5 ชิ้น"}</span>
           <i className="tbd-tag">{"ข้อมูลตัวอย่าง"}</i>
-          <a className="wk-jump" id="wkJump" href="/site#process" hidden>{"ไปวิธีทำงาน"}<span className="ms" aria-hidden="true">{"arrow_downward"}</span></a>
+          <a className="wk-jump" id="wkJump" href={home + '#process'} hidden>{"ไปวิธีทำงาน"}<span className="ms" aria-hidden="true">{"arrow_downward"}</span></a>
         </div>
         {" "}
         <div className="wk-bar">

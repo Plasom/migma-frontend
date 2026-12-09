@@ -548,7 +548,7 @@
 :where(.pg-case) .tf-cap{font:var(--body-sm);color:var(--text-2);text-align:center}
 :where(.pg-case) .tf-im{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:14px;display:block}
 :where(.pg-case) .tf-ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
-:where(.pg-case) .tf-c,:where(.pg-case) .tf-ch code{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;background:var(--background);font:500 15px/1 var(--font-sans);color:var(--ink)}
+:where(.pg-case) .tf-c,:where(.pg-case) .tf-ch code{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 16px;text-align:center;overflow-wrap:anywhere;border-radius:12px;background:var(--background);font:500 15px/1 var(--font-sans);color:var(--ink)}
 :where(.pg-case) .tf-ch code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 :where(.pg-case) .tf-a{font-size:20px;color:var(--text-2)}
 :where(.pg-case) .tf-n{display:flex;align-items:baseline;gap:10px}
@@ -557,7 +557,8 @@
 :where(.pg-case) .tf-ck li{display:flex;align-items:center;gap:10px}
 :where(.pg-case) .tf-ck .ms{font-size:20px}:where(.pg-case) .tf-ck .no{color:var(--text-2)}
 :where(.pg-case) .cp-ch .tf-t{margin:0;font:var(--body-sm);color:var(--ink);text-align:center}
-@media (max-width:720px){:where(.pg-case) .cp-tf>li{grid-template-columns:44px minmax(0,1fr);align-items:start}:where(.pg-case) .tf-ic{width:44px;height:44px}:where(.pg-case) .tf-v{grid-column:1/-1}:where(.pg-case) .tf-n b{font-size:44px}}
+/* มือถือ: ไอคอนย่อไว้ข้างหัวข้อ ข้อความกับการ์ดภาพใช้ความกว้างเต็มจอ (เจ้าของเลือก ธ.ค. 2026 · เดิมไอคอนกินคอลัมน์ซ้ายทั้งขั้น เนื้อหาเหลือแคบ) */
+@media (max-width:720px){:where(.pg-case) .cp-tf>li{grid-template-columns:32px minmax(0,1fr);column-gap:12px;row-gap:10px;align-items:center}:where(.pg-case) .tf-tx{display:contents}:where(.pg-case) .tf-p{grid-column:1/-1;grid-row:1}:where(.pg-case) .tf-ic{grid-column:1;grid-row:2;width:32px;height:32px}:where(.pg-case) .tf-ic .ms{font-size:18px}:where(.pg-case) .tf-h{grid-column:2;grid-row:2;font-size:20px}:where(.pg-case) .tf-d{grid-column:1/-1;grid-row:3}:where(.pg-case) .tf-v{grid-column:1/-1;grid-row:4;min-height:0;padding:20px 16px}:where(.pg-case) .tf-n b{font-size:44px}}
 
 /* ภาพมีชื่อใต้ภาพ / bento (Components) */
 :where(.pg-case) .sh-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:16px}
