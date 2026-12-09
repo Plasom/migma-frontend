@@ -78,6 +78,8 @@ export interface Work extends Localized {
   pinned?: boolean;
   tags?: string[];
   cover?: string | null;
+  /** ปกย่อสำหรับม่านเปิด (ใช้เมื่อ of ตรงกับ cover) */
+  thumb?: { of: string; src: string };
   caseIds?: string[];
   /** ข้อมูลรุ่นเก่า: case เดียว (แปลงเป็น caseIds ตอน normalize) */
   caseId?: string;

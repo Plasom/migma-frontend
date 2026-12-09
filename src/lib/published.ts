@@ -29,3 +29,21 @@ export function siteTitle(p: Published): string {
   const d = p.data as { site?: { name?: string }; profile?: { name?: string } };
   return d.site?.name || d.profile?.name || p.name || p.slug;
 }
+
+/**
+ * รูปที่ควรเริ่มโหลดตั้งแต่ได้รับหน้า (ก่อนสคริปต์วาดหน้า) · เรียงความสำคัญ
+ * - ม่านเปิด (site.intro = 'stage'): ปกย่อของงานในวง (ปักหมุดก่อน สูงสุด 5)
+ * - ปกการ์ดงานใบแรกในหน้าแรก (ภาพใหญ่สุดในจอแรก = LCP)
+ */
+export function heroImages(p: Published): string[] {
+  const works = (p.data.works || []).filter((w) => w && w.cover && !(w as { hidden?: boolean }).hidden);
+  const first = works.find((w) => w.pinned) || works[0];
+  const out: string[] = [];
+  if ((p.data.site as { intro?: string } | undefined)?.intro === 'stage') {
+    const pick = works.filter((w) => w.pinned).slice(0, 5);
+    if (pick.length < 3) works.forEach((w) => { if (pick.length < 5 && pick.indexOf(w) < 0) pick.push(w); });
+    pick.forEach((w) => { const t = w.thumb; if (t && t.src && t.of === w.cover) out.push(t.src); });
+  }
+  if (first && first.cover) out.push(first.cover);
+  return out.filter((u, i) => /^https:\/\//.test(u) && out.indexOf(u) === i).slice(0, 6);
+}

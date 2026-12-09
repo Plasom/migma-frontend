@@ -910,3 +910,11 @@ html.has-pc:not([data-theme=dark]) .pg-case{--text-2:color-mix(in srgb,var(--gra
 /* หัวเรื่องเคส: ตัดบรรทัดที่ช่องว่างก่อน ไม่หักกลางคำ (Redesig/n) · มือถือย่อขนาดให้คำยาวพอดีบรรทัด */
 :where(.pg-case) .cp-ht h1,:where(.pg-case) .cp-pt{overflow-wrap:break-word;text-wrap:balance}
 @media (max-width:600px){:where(.pg-case) .cp-ht h1{font-size:clamp(26px,8vw,40px);line-height:1.15}}
+
+/* ปุ่มย้อนกลับที่ตามมาเมื่อเลื่อนลง (.cp-fback · สร้างจาก .wk-back) */
+:where(.pg-case) .cp-fback{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;font:var(--body-sm);color:var(--text-2);text-decoration:none;border-radius:6px;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity 200ms var(--ease-standard),transform 200ms var(--ease-standard),visibility 0s 200ms}
+:where(.pg-case) .cp-fback .ms{font-size:16px}
+:where(.pg-case) .cp-fback:hover{color:var(--ink)}
+:where(.pg-case) .cp-fback.show{opacity:1;visibility:visible;transform:none;transition:opacity 200ms var(--ease-standard),transform 200ms var(--ease-standard)}
+@media (max-width:860px){:where(.pg-case) .cp-fback{position:fixed;left:16px;bottom:16px;z-index:20;margin:0;height:44px;padding:0 16px 0 12px;border-radius:var(--radius-full);background:var(--surface);color:var(--ink);box-shadow:var(--elevation-2,0 4px 16px rgb(0 0 0 / .12));transform:translateY(8px)}}
+@media print{:where(.pg-case) .cp-fback{display:none}}
