@@ -289,6 +289,11 @@ if(!P[q]&&U.get('t')){P._t={title:U.get('t'),sum:'',cat:U.get('c')||'ผลง�
 var K0=P[q]?q:(DATA&&P[DATA.featuredCase]?DATA.featuredCase:Object.keys(P)[0]);
 /* พอร์ตยังไม่มี case study เลย (ผู้ใช้ใหม่ไม่มีข้อมูลตัวอย่างแล้ว) */
 if(!K0){cpReady();body.innerHTML='<div class="es"><p class="es-t">ยังไม่มี Case study</p><p class="es-d"><a href="'+ROUTES.work+'">ดูผลงานทั้งหมด</a></p></div>';return}
-show(K0);cpReady();
+/* ปุ่มย้อนกลับตามมาเมื่อเลื่อนลง (เจ้าของขอ ธ.ค. 2026): จอคอมอยู่บนสุดของสารบัญที่เกาะจอ · มือถือเป็นปุ่มลอยมุมซ้ายล่าง
+   ขึ้นเมื่อปุ่มเดิมด้านบนพ้นจอแล้วเท่านั้น */
+function fback(){var o=document.querySelector('.cp-main>.wk-back'),nv=document.getElementById('cpNav');if(ED0||!o||!nv||document.querySelector('.cp-fback')||!('IntersectionObserver' in window))return;
+ var f=o.cloneNode(true);f.className='cp-fback';f.setAttribute('aria-hidden','true');f.tabIndex=-1;nv.insertBefore(f,nv.firstChild);
+ new IntersectionObserver(function(es){var on=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;f.classList.toggle('show',on);f.setAttribute('aria-hidden',on?'false':'true');f.tabIndex=on?0:-1},{threshold:0}).observe(o)}
+show(K0);cpReady();fback();
 
 }

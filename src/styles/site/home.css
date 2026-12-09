@@ -242,14 +242,14 @@
    ระหว่างม่านอยู่ หน้าแรกจริงหยุดรอ (html.st-hold) แล้วค่อยขึ้นตามจังหวะเดิมหลังม่านยก */
 :where(.pg-home) .st-ov{--cw:clamp(124px,15vw,208px);position:fixed;inset:0;z-index:60;overflow:hidden;background:var(--background);color:var(--ink)}
 :where(.pg-home) .st-scene{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 30%;pointer-events:none}
-:where(.pg-home) .st-rw{position:absolute;left:50%;top:60%;width:0;height:0;transform-style:preserve-3d}
+:where(.pg-home) .st-rw{position:absolute;left:50%;top:66%;width:0;height:0;transform-style:preserve-3d}
 :where(.pg-home) .st-ring{position:absolute;transform-style:preserve-3d;animation:st-spin 46s linear infinite}
 :where(.pg-home) .st-c{position:absolute;left:calc(var(--cw) / -2);top:calc(var(--cw) * -.625);width:var(--cw);aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:0 24px 48px -12px rgb(0 0 0 / .28),inset 0 0 0 1px rgb(255 255 255 / .14);backface-visibility:hidden;-webkit-box-reflect:below 12px linear-gradient(transparent 72%,rgb(0 0 0 / .16))}   /* ใบด้านหลังวงไม่โชว์ · มีเงาสะท้อนบนพื้น */
 /* มิติ: ใบที่หมุนออกด้านข้างจางเข้าหาพื้นหลัง ใบหน้าสุดสว่างสุด (หน่วงเวลาตามตำแหน่งในวง ให้ตรงกับการหมุน) */
 :where(.pg-home) .st-c::after{content:"";position:absolute;inset:0;background:var(--background);pointer-events:none;animation:st-shd 46s linear infinite;animation-delay:calc((var(--p) - 1) * 46s)}
 :where(.pg-home) .st-c::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .28) 50%,transparent 65%) no-repeat;background-size:250% 100%;pointer-events:none;animation:st-sheen 46s linear infinite;animation-delay:calc((var(--p) - 1) * 46s)}   /* แสงวาบผ่านตอนใบหมุนผ่านหน้า */
 :where(.pg-home) .st-c img{display:block;width:100%;height:100%;object-fit:cover}
-:where(.pg-home) .st-in{--top:clamp(64px,13vh,120px);--fs:clamp(28px,7vw,92px);position:absolute;left:0;right:0;top:var(--top);display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px;text-align:center}
+:where(.pg-home) .st-in{--top:clamp(96px,24vh,220px);--fs:clamp(28px,7vw,92px);position:absolute;left:0;right:0;top:var(--top);display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px;text-align:center}
 :where(.pg-home) .st-eb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:0;font:var(--body-md);color:var(--text-2)}
 :where(.pg-home) .st-eb>span{display:inline-flex;align-items:center;gap:6px}
 :where(.pg-home) .st-eb .ms{font-size:20px}
@@ -258,7 +258,7 @@
 :where(.pg-home) .st-lt{display:inline-block}
 :where(.pg-home) .st-skip{position:absolute;right:20px;bottom:20px;display:inline-flex;align-items:center;height:36px;padding:0 16px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:500 13px/1 var(--font-sans);cursor:pointer}
 :where(.pg-home) .st-wait .st-rw,:where(.pg-home) .st-wait .st-in{visibility:hidden}
-@media (max-width:600px){:where(.pg-home) .st-scene{perspective:1000px}:where(.pg-home) .st-rw{top:62%}:where(.pg-home) .st-in{--top:24vh}}   /* มือถือ: ชื่อกับวงชิดกันขึ้น ไม่เว้นช่องกลางจอ */
+@media (max-width:600px){:where(.pg-home) .st-scene{perspective:1000px}:where(.pg-home) .st-rw{top:64%}:where(.pg-home) .st-in{--top:30vh}}   /* มือถือ: ชื่อกับวงชิดกันขึ้น ไม่เว้นช่องกลางจอ */
 
 @keyframes st-shd{0%,100%{opacity:0}10%,90%{opacity:.12}25%,75%{opacity:.5}50%{opacity:.75}}
 @keyframes st-sheen{0%{background-position:100% 0}8%{background-position:0 0}92%{background-position:200% 0}100%{background-position:100% 0}}

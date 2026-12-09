@@ -136,9 +136,14 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
       var pick = WS.filter(function (w) { return w.pinned; }).slice(0, 5);
       if (pick.length < 3) WS.forEach(function (w) { if (pick.length < 5 && pick.indexOf(w) < 0) pick.push(w); });
       if (!pick.length) return;
+      /* เน็ตช้าหรือเปิดโหมดประหยัดเน็ต: ข้ามม่าน เข้าหน้าแรกเลย (ไม่นับว่าเห็นแล้ว) */
+      var cn = navigator.connection;
+      if (!FORCE && cn && (cn.saveData || /(^|-)(2g|3g)$/.test(cn.effectiveType || ''))) return;
       try { sessionStorage.setItem(KEYS.intro, '1'); } catch (e) {}
+      /* ภาพในวงใช้ปกย่อ (w.thumb = { of: ปกต้นฉบับ, src: ปกย่อ ~420px }) ถ้าตรงกับปกปัจจุบัน · ไม่มีใช้ปกเต็ม */
+      var cov = function (w) { var t = w.thumb; return t && t.src && t.of === w.cover ? t.src : w.cover; };
       var L = pick.length, N = Math.min(12, L * Math.ceil(10 / L));   /* วงแคบ 10–12 ใบ (เห็นครึ่งหน้าราว 5 ใบ): ปกซ้ำวนกัน */
-      var cards = ''; for (var ci = 0; ci < N; ci++) cards += '<span class="st-c" style="--p:' + (ci / N).toFixed(3) + ';transform:rotateY(' + (ci * 360 / N).toFixed(2) + 'deg) translateZ(var(--rz))"><img src="' + esc(pick[ci % L].cover) + '" alt="" decoding="async"></span>';
+      var cards = ''; for (var ci = 0; ci < N; ci++) cards += '<span class="st-c" style="--p:' + (ci / N).toFixed(3) + ';transform:rotateY(' + (ci * 360 / N).toFixed(2) + 'deg) translateZ(var(--rz))"><img src="' + esc(cov(pick[ci % L])) + '" alt="" decoding="async"></span>';
       var nmT = String(P.name || '').trim(), ni = 0;
       var nmH = nmT.split(/\s+/).map(function (w, wi) { if (wi) ni += 2; return '<span class="st-w">' + w.split('').map(function (ch) { return '<span class="st-lt" style="--n:' + (ni++) + '">' + esc(ch) + '</span>'; }).join('') + '</span>'; }).join('<span class="st-sp"> </span>');
       var eb = (has(P.role) ? '<span><span class="ms" aria-hidden="true">work</span>' + esc(P.role) + '</span>' : '') + (has(P.location) ? '<span><span class="ms" aria-hidden="true">location_on</span>' + esc(P.location) + '</span>' : '');
