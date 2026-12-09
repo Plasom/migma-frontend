@@ -76,4 +76,4 @@ to{opacity:1}
 
 .pf-still *,.pf-still *::before,.pf-still *::after{transition:none!important;animation:none!important}
 /* หน้า portfolio ซ่อนไว้จนกว่า engine วาดเนื้อหาเสร็จ (กันจอวาบโครงว่าง) · สคริปต์หัวหน้าเว็บเอาออกเองถ้าเกิน 3 วินาที */
-html.pf-boot body{visibility:hidden}
+html.pf-boot main,html.pf-boot footer,html.pf-boot .gnav .logo{visibility:hidden}   /* แถบเมนูบนค้างไว้ระหว่างเปลี่ยนหน้า: ไม่วาบทั้งจอ */

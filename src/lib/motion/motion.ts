@@ -63,16 +63,56 @@ export function startMotion(): () => void {
     targets.forEach((el) => io.observe(el));
     /* เนื้อหาที่สร้างทีหลัง (เช่น สลับโปรเจกต์ในหน้า case) */
     const mo = new MutationObserver((list) => {
+      list.forEach((m) => { if (m.type === 'attributes') { const t = m.target as Element; if (t.matches(RV) && !t.classList.contains('is-in')) io.observe(t); } });
       list.forEach((m) => m.addedNodes.forEach((n) => {
         if (!(n instanceof Element)) return;
         const found = n.matches(RV) ? [n] : [];
         found.concat(Array.from(n.querySelectorAll(RV))).forEach((el) => { if (!el.classList.contains('is-in')) io.observe(el); });
       }));
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-rv', 'data-rv-stagger'] });
     off.push(() => { io.disconnect(); mo.disconnect(); });
+    /* สแกนซ้ำหลังหน้าวาดเสร็จ: ชิ้นที่ได้ [data-rv] ระหว่างเปิดหน้า (ก่อน/หลังตัวสังเกตเริ่ม) จะไม่ค้างซ่อน */
+    const rescan = () => document.querySelectorAll(RV).forEach((el) => { if (!el.classList.contains('is-in')) io.observe(el); });
+    [0, 400, 1200].forEach((t) => { const id = setTimeout(rescan, t); off.push(() => clearTimeout(id)); });
+    listen(window, 'load', rescan);
     /* คีย์บอร์ดไปถึงก่อน หรือกระโดดด้วยลิงก์ = โผล่ทันที */
     listen(document, 'focusin', (e) => { const el = closest(e.target, RV); if (el) el.classList.add('is-in', 'rv-done'); });
+  }
+
+  /* ---------- ย้อนกลับ = กลับไปตำแหน่งที่เลื่อนไว้ (เจ้าของขอ ธ.ค. 2026) ----------
+     เนื้อหาวาดด้วยสคริปต์หลังเปิดหน้า เบราว์เซอร์จึงคืนตำแหน่งเองไม่ทัน: จำ scrollY ต่อหน้าไว้ใน sessionStorage แล้วคืนเองหลังวาดเสร็จ */
+  const SK = 'm-scroll', here = location.pathname + location.search;
+  const navType = (() => { try { return (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type || ''; } catch { return ''; } })();
+  const back = navType === 'back_forward' || navType === 'reload';
+  try { history.scrollRestoration = 'manual'; } catch {}
+  const saveY = () => { try { const m = JSON.parse(sessionStorage.getItem(SK) || '{}'); m[here] = Math.round(scrollY); sessionStorage.setItem(SK, JSON.stringify(m)); } catch {} };
+  listen(window, 'pagehide', saveY);
+  if (back) {
+    let y = 0; try { y = +(JSON.parse(sessionStorage.getItem(SK) || '{}')[here] || 0); } catch {}
+    if (y > 0) {
+      const t0 = performance.now();
+      const go = () => {   /* ภาพยังโหลดไม่ครบ หน้าอาจยังสั้น: ลองซ้ำจนถึงหรือครบ 2 วินาที (หยุดเมื่อคนเลื่อนเอง) */
+        if (stopY) return;
+        scrollTo(0, y);
+        if (Math.abs(scrollY - y) > 2 && performance.now() - t0 < 2000) requestAnimationFrame(go);
+      };
+      let stopY = false;
+      listen(window, 'wheel', () => { stopY = true; }, { passive: true });
+      listen(window, 'touchstart', () => { stopY = true; }, { passive: true });
+      go();
+    }
+  }
+
+  /* ---------- จอแรกตอนเปิดหน้า: ชิ้นที่อยู่ในจอแล้วค่อยๆ ขึ้นตามลำดับ (ไม่งั้นแบบเลื่อนตามระยะจะนิ่งตั้งแต่แรก) ---------- */
+  if (on() && !back) {
+    let k = 0;
+    document.querySelectorAll<HTMLElement>('[data-rv]:not(.m-rise):not(.m-mask):not(.pc-l),[data-rv-stagger] > *').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0 && r.height) { el.style.setProperty('--fi', String(Math.min(k++, 10))); el.classList.add('m-first'); }
+    });
+    const id = setTimeout(() => document.querySelectorAll('.m-first').forEach((el) => el.classList.remove('m-first')), 2600);
+    off.push(() => clearTimeout(id));
   }
 
   /* ---------- ระลอกตอนกด ---------- */
@@ -176,9 +216,11 @@ export function startMotion(): () => void {
     /* เล่นเฉพาะการ์ดผลงานที่มีภาพ → หน้า case (decisions #93) · ลิงก์อื่นเปิดหน้าตามปกติ ไม่มีจางออก */
     const card = new URL(a.href).pathname === ROUTES.case && a.closest('.wk-it,.wk-li');
     const img = card ? (card.querySelector('.wk-img,.th') as HTMLElement | null) : null;
-    if (!img) return;
     e.preventDefault();
     const href = a.href;
+    try { sessionStorage.setItem(NAV, String(Date.now())); } catch {}
+    /* ลิงก์อื่นในเว็บ: เนื้อหาจางออกสั้นๆ แล้วเปิดหน้าใหม่ (แถบเมนูค้างไว้) · หน้าใหม่จางเข้า (เจ้าของขอ ธ.ค. 2026) */
+    if (!img) { document.body.classList.add('m-leave'); setTimeout(() => { location.href = href; }, ms('--page-out', 220)); return; }
     const r = img.getBoundingClientRect(), cs = getComputedStyle(img);
     try {
       const g: Ghost = { x: r.left, y: r.top, w: r.width, h: r.height, rad: cs.borderTopLeftRadius, bg: cs.backgroundImage, bgc: cs.backgroundColor, t: Date.now() };
@@ -204,7 +246,7 @@ export function startMotion(): () => void {
   /* หน้าใหม่: เนื้อหาจางเข้า · ภาพปก (data-shared) ขยายจากตำแหน่งการ์ดเดิม */
   let came = 0;
   try { came = +(sessionStorage.getItem(NAV) || 0); sessionStorage.removeItem(NAV); } catch {}
-  if (on() && Date.now() - came < 5000) { /* มาจากการกดลิงก์ในเว็บเท่านั้น · เปิดหน้าตรงๆ ไม่เล่น */
+  if (on() && !back && Date.now() - came < 5000) { /* มาจากการกดลิงก์ในเว็บเท่านั้น · เปิดหน้าตรงๆ ไม่เล่น */
     let data: Ghost | null = null;
     try { data = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch {}
     if (data && Date.now() - data.t > 5000) data = null;
@@ -233,6 +275,62 @@ export function startMotion(): () => void {
     document.body.classList.add('m-enter');
     setTimeout(() => document.body.classList.remove('m-enter'), ms('--page-in', 480) + 120);
   }
+
+
+  /* ---------- ปุ่มดูดตามเมาส์ (ปุ่มหลักในส่วนบนสุด · [data-magnet]) ---------- */
+  const MAG = '[data-hs] .btn-primary,[data-magnet]';
+  let magEl: HTMLElement | null = null;
+  listen(document, 'pointermove', (e) => {
+    if (!on() || !fine.matches || e.pointerType !== 'mouse') return;
+    const b = closest(e.target, MAG) as HTMLElement | null;
+    if (magEl && magEl !== b) { magEl.style.transform = ''; magEl = null; }
+    if (!b) return;
+    const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    magEl = b; b.style.transition = 'transform 240ms cubic-bezier(.22,1,.36,1)';
+    b.style.transform = `translate(${(dx * 0.18).toFixed(1)}px,${(dy * 0.28).toFixed(1)}px)`;
+  });
+  listen(document, 'pointerleave', () => { if (magEl) { magEl.style.transform = ''; magEl = null; } });
+
+  /* ---------- เส้นใต้เมนูบนเลื่อนตามลิงก์ที่ชี้ / หน้าปัจจุบัน ---------- */
+  document.querySelectorAll<HTMLElement>('.gl').forEach((nav) => {
+    if (nav.querySelector('.gl-ind')) return;
+    const ind = document.createElement('span');
+    ind.className = 'gl-ind'; ind.setAttribute('aria-hidden', 'true');
+    nav.appendChild(ind);
+    const cur = () => nav.querySelector<HTMLElement>('a[aria-current]');
+    const to = (a: HTMLElement | null) => {
+      if (!a) { ind.style.opacity = '0'; return; }
+      ind.style.opacity = '1'; ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px';
+    };
+    requestAnimationFrame(() => { ind.classList.add('no-t'); to(cur()); requestAnimationFrame(() => ind.classList.remove('no-t')); });
+    nav.addEventListener('pointerover', (e) => { const a = closest(e.target, 'a') as HTMLElement | null; if (a) to(a); });
+    nav.addEventListener('pointerleave', () => to(cur()));
+    nav.addEventListener('focusin', (e) => to(closest(e.target, 'a') as HTMLElement | null));
+    listen(window, 'resize', () => to(cur()));
+  });
+
+  /* ---------- skeleton ภาพ · วิดีโอ (design system: skeleton-empty) ----------
+     พื้นเทานิ่ง ไม่มีแสงวิ่ง · โหลดเสร็จภายใน 300ms ไม่ต้องแสดง · แสดงแล้วค้างอย่างน้อย 400ms · เสร็จแล้วภาพจางเข้า */
+  const IMGS = '.cp-fig img,.cp-fig video,.sh-t img,.dl-th img,.lk-pt img,.wk-img img,.tf-im';
+  const shim = (root: ParentNode) => root.querySelectorAll<HTMLImageElement | HTMLVideoElement>(IMGS).forEach((el) => {
+    if (el.dataset.sk) return; el.dataset.sk = '1';
+    const isV = el instanceof HTMLVideoElement;
+    if (isV ? el.readyState >= 2 : (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth) return;
+    const box = el.parentElement; if (!box) return;
+    let shownAt = 0;
+    const tm = window.setTimeout(() => { shownAt = performance.now(); box.classList.add('m-sk'); }, 300);
+    const done = () => {
+      window.clearTimeout(tm);
+      if (!shownAt) return;
+      const wait = Math.max(0, 400 - (performance.now() - shownAt));
+      window.setTimeout(() => { box.classList.remove('m-sk'); el.classList.add('m-skin'); }, wait);
+    };
+    el.addEventListener(isV ? 'loadeddata' : 'load', done, { once: true }); el.addEventListener('error', done, { once: true });
+  });
+  shim(document);
+  const mo2 = new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n instanceof Element) shim(n); })));
+  mo2.observe(document.body, { childList: true, subtree: true });
+  off.push(() => mo2.disconnect());
 
   return () => { off.forEach((f) => f()); peek?.remove(); };
 }

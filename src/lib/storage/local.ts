@@ -24,6 +24,8 @@ export const KEYS = {
   importLater: 'pf-imp-later',
   skillBank: 'pf-skill-bank',
   workView: 'wk-view',
+  /** หน้าแรกแบบเวที: เล่นอนิเมชันเปิดเต็มไปแล้วในเครื่องนี้ */
+  intro: 'pf-intro',
 } as const;
 
 export const PORTFOLIO_KEYS = [KEYS.draft, KEYS.saved, KEYS.published] as const;

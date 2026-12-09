@@ -41,7 +41,7 @@ export function parsePeriod(input: unknown): { from: YearMonth; to: YearMonth | 
 
 export const EDU_LEVELS = ['ปริญญาเอก', 'ปริญญาโท', 'ปริญญาตรี', 'ปวส.', 'ปวช.', 'มัธยมปลาย', 'ประกาศนียบัตร / คอร์ส'];
 
-export interface YearsResult { n: number | null; manual?: boolean; intern?: boolean; count?: number }
+export interface YearsResult { n: number | null; manual?: boolean; intern?: boolean; count?: number; mo?: number /* เดือนรวมจริง (คำนวณเท่านั้น) */ }
 
 /* ปีประสบการณ์: ใส่เอง หรือคำนวณจากประวัติงานเท่านั้น (นับเฉพาะประเภทที่เลือก · ช่วงที่ซ้อนกันนับครั้งเดียว) */
 export function experienceYears(d: Pick<Portfolio, 'profile' | 'experience'>): YearsResult {
@@ -58,7 +58,7 @@ export function experienceYears(d: Pick<Portfolio, 'profile' | 'experience'>): Y
   iv.forEach((r) => { if (cur && r[0] <= cur[1]) cur[1] = Math.max(cur[1], r[1]); else { if (cur) mo += cur[1] - cur[0]; cur = r.slice(); } });
   if (cur) mo += (cur as number[])[1] - (cur as number[])[0];
   const intern = X.some((x) => x.type === 'ฝึกงาน' && (!inc || inc.indexOf('ฝึกงาน') >= 0));
-  return { n: mo ? Math.max(1, Math.round(mo / 12)) : null, intern, count: iv.length };
+  return { n: mo ? Math.max(1, Math.round(mo / 12)) : null, intern, count: iv.length, mo };
 }
 
 const fixYM = (o: YearMonth | null | undefined) => { if (!o) return o; o.y = +(o.y ?? 0) || null; o.m = +(o.m ?? 0) || null; return o; };
@@ -89,7 +89,9 @@ export function derive<T extends Portfolio>(d: T): T {
           l[3] = u;
           const h = (u.match(/^https?:\/\/(?:www\.)?([^/]+)/i) || [])[1] || '';
           l[2] = /figma/.test(h) ? 'Figma' : /github/.test(h) ? 'GitHub' : /youtu/.test(h) ? 'YouTube' : /behance/.test(h) ? 'Behance' : /dribbble/.test(h) ? 'Dribbble' : h;
-          l[0] = /figma/.test(h) ? 'draw' : /github|gitlab/.test(h) ? 'code' : /youtu|vimeo/.test(h) ? 'play_circle' : 'open_in_new';
+          // ไอคอนอัตโนมัติตามโดเมน · ถ้าตั้งไอคอนอื่นไว้เอง (เช่น devices) ให้คงไว้
+          const auto = /figma/.test(h) ? 'draw' : /github|gitlab/.test(h) ? 'code' : /youtu|vimeo/.test(h) ? 'play_circle' : 'open_in_new';
+          if (!l[0] || ['draw', 'code', 'play_circle', 'open_in_new'].includes(l[0])) l[0] = auto;
         });
       });
     });

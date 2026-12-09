@@ -398,3 +398,5 @@ h2{font:var(--headline-lg);letter-spacing:-0.01em}
 .ftr-nav{display:flex;gap:20px;flex-wrap:wrap}.ftr-nav a{color:var(--text-2);text-decoration:none;white-space:nowrap;border-radius:6px}.ftr-nav a:hover,.ftr-nav a[aria-current]{color:var(--ink)}.ftr-nav a:focus-visible{outline:2px solid var(--input-ring);outline-offset:2px}
 @media (max-width:600px){.ftr{flex-wrap:wrap;row-gap:12px}.ftr-nav{order:-1;width:100%}}
 @media (max-width:600px){.ct{padding-top:64px}.ct-addr{font-size:20px}.ct-act .btn{flex:1;justify-content:center}.ftr{margin-top:48px}}
+
+.wk-cats{position:relative}

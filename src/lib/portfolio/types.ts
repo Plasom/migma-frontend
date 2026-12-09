@@ -62,7 +62,7 @@ export interface Profile extends Localized {
   skillSets?: SkillSet[];
   skillsView?: 'flat' | 'group';
   location?: string;
-  status?: 'open' | 'freelance' | 'closed' | string;
+  status?: 'open' | 'freelance' | 'both' | 'closed' | string;
   resume?: string;
   years?: YearsSetting;
   [k: string]: unknown;

@@ -19,3 +19,10 @@
 :where(.pg-work) .wk-ds{margin:var(--space-1) 0 0;max-width:60ch;font:var(--body-sm);color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 :where(.pg-work) .wk-li .wk-tags{margin-top:var(--space-2)}
 @media (prefers-reduced-motion:reduce){:where(.pg-work) .wk-ov,:where(.pg-work) .wk-ovgo .ms{transition:none}}
+
+/* แท็กที่ตรงกับตัวกรอง: พื้นขาวทึบ มีเครื่องหมายถูก */
+:where(.pg-work) .wk-ovt span.hit{background:#fff;border-color:#fff;color:#16181d;gap:2px;padding-left:6px}
+:where(.pg-work) .wk-ovt span.hit .ms{font-size:16px;line-height:1;font-style:normal;color:inherit}
+
+/* overlay การ์ดงาน: ทับทั้งการ์ดด้วยพื้นทึบ + เบลอ ข้อความบนปกจะไม่ซ้อนกับข้อความ overlay ตอนการ์ดแคบ (บั๊กที่เจ้าของเจอ ธ.ค. 2026) */
+:where(.pg-work) .wk-ov{background:color-mix(in srgb,var(--scrim-media) 100%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

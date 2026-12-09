@@ -5,6 +5,7 @@
 import { EDU_LEVELS, MONTHS_TH, experienceYears, formatPeriod, skillsView } from '@/lib/portfolio/model';
 import { ROUTES, routeToPage } from '@/lib/routes';
 import type { TemplateEnv, SiteRuntime } from './types';
+import { KEYS, local } from '@/lib/storage/local';
 
 const isSiteRoute = (h: string) => /^\/site(\/|$|\?|#)/.test(h);
 
@@ -38,9 +39,10 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
     var P = D.profile || {}, n = has(P.name), r = has(P.role);
     var av = P.avatar ? '<img class="hero-av" src="' + esc(P.avatar) + '" alt="">' : n ? '<span class="hero-av" aria-hidden="true">' + esc(String(P.name).trim().charAt(0)) + '</span>' : '';
     var nm = n ? '<b' + pe('profile.name') + '>' + esc(P.name) + '</b>' : ph('ชื่อที่แสดง');
-    var rl = r ? '<span>' + (n ? '· ' : '') + '<span' + pe('profile.role') + '>' + esc(P.role) + '</span></span>' : (n ? '' : ph('ตำแหน่ง'));
-    var inner = av + nm + rl;
-    return inner ? '<p class="hero-id" data-hs style="--s:0">' + inner + '</p>' : '';
+    /* สถานะอยู่บรรทัดที่สองใต้ชื่อ (Hero D) · both = รับทั้งงานประจำและฟรีแลนซ์ · ตำแหน่งย้ายไปบรรทัดข้อมูลย่อ */
+    var STL = { open: ['Open to work'], freelance: ['Open to freelance'], both: ['Open to work', 'Open to freelance'], closed: ['Not available'] }[P.status];
+    var st = STL ? '<span class="hero-st"' + pk('status', 'profile') + ' data-status="' + (P.status === 'closed' ? 'closed' : 'open') + '">' + STL.map(function (t) { return '<span class="hero-sti"><span class="hero-dot" aria-hidden="true"></span><span class="hero-stl">' + t + '</span></span>'; }).join('') + (D.sample ? tag('ตัวอย่าง') : '') + '</span>' : '';
+    return av || nm || st ? '<div class="hero-id" data-hs style="--s:0">' + av + '<span class="hero-idt">' + nm + st + '</span></div>' : '';
   }
   var MOCK = D.sample ? '<p class="mock-note">' + tag('ข้อมูลตัวอย่าง · แก้เป็นของจริง') + '</p>' : '';
   var CASES = D.cases || {};
@@ -66,7 +68,15 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
   var brand = D.theme && D.theme.brand;
   function applyBrand(b) {
     var old = document.getElementById('pf-theme'); if (old) old.remove();
+    document.documentElement.classList.remove('pf-ink');
     if (!b || !/^#[0-9a-f]{6}$/i.test(b) || b.toUpperCase() === DEF_BRAND) return;
+    /* สีหลักเกือบดำ = โหมดปุ่มดำ (เจ้าของเคาะ ธ.ค. 2026): ปุ่ม/ลิงก์ใช้สีตัวหนังสือ (--ink) ซึ่งกลับเป็นขาวในธีมมืดเอง · โลโก้ยังเป็นสีแบรนด์เดิม · ลิงก์มีเส้นใต้แทนสี */
+    var hx = parseInt(b.slice(1), 16);
+    if (((hx >> 16) & 255) + ((hx >> 8) & 255) + (hx & 255) < 120) {
+      var ink = document.createElement('style'); ink.id = 'pf-theme';
+      ink.textContent = ':root,:root[data-theme="dark"]{--primary:var(--ink);--primary-hover:var(--ink-hover);--primary-foreground:var(--on-ink);--link:var(--ink);--ring:color-mix(in srgb,var(--ink) 30%,transparent)}';
+      document.head.appendChild(ink); document.documentElement.classList.add('pf-ink'); return;
+    }
     var mixW = function (p) { return 'color-mix(in srgb, ' + b + ' ' + p + '%, #fff)'; }, mixK = function (p) { return 'color-mix(in srgb, ' + b + ' ' + p + '%, #000)'; };
     var css = ':root{--brand-500:' + b + ';--brand-600:' + mixK(82) + ';--brand-700:' + mixK(68) + ';--brand-50:' + mixW(6) + ';--brand-100:' + mixW(11) + ';--brand-200:' + mixW(24) + ';--brand-300:' + mixW(44) + ';--brand-400:' + mixW(68) +
       ';--brand-dark-500:' + mixW(88) + ';--brand-dark-600:' + mixW(94) + ';--brand-dark-link:' + mixW(52) + ';--brand-dark-tint-fg:' + mixW(34) + ';--brand-dark-tint-solid:color-mix(in srgb, ' + b + ' 24%, #1F2128)' +
@@ -86,26 +96,78 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
   if (hero) {
     var P = D.profile || {}, RSM = (P.resumeFile && P.resumeFile.src) || P.resume;
     var YR = experienceYears(D), years = YR.n;
-    var STATUS = { open: 'Open to work', freelance: 'Open to freelance', closed: 'Not available' };
+    /* คำนวณจากประวัติงาน = บอกจริงเป็นปีและเดือน (1 ปี 8 เดือน) · ใส่เอง = ปีตามที่กรอก */
+    var yrsH = function () { var mo = !YR.manual && YR.mo ? YR.mo : 0;
+      if (!mo) return '<span id="heroYrs">' + years + '</span> ปี';
+      var y = Math.floor(mo / 12), m = mo % 12;
+      return (y ? '<span id="heroYrs">' + y + '</span> ปี' : '') + (y && m ? ' ' : '') + (m ? '<span class="hero-mo">' + m + '</span> เดือน' : ''); };
     var lines = (P.headline || []).map(function (l, i) { return { t: l, i: i }; }).filter(function (x) { return has(x.t); }).slice(0, 3);
     var HS = '', HZ = P.headlineSizes || [];
-    var meta = '', SKP = {};
+    var meta = '', SKP = {}, SK_LIM = 6, SKG_LIM = 4; /* รายการเดียวโชว์ 6 · แบ่งกลุ่มโชว์กลุ่มละ 4 (คอลัมน์ขวาไม่หนักกว่าหัวข้อใหญ่) */
     (P.skillSets || []).forEach(function (g, gi) { (g.items || []).forEach(function (s, ii) { SKP[s] = 'profile.skillSets.' + gi + '.items.' + ii; }); });
-    var skLi = function (s) { return '<li><span' + pe(SKP[s]) + '>' + esc(s) + '</span></li>'; };
-    /* v3.8: ไม่มีข้อมูล = ไม่ขึ้น (ทั้งหน้าเว็บและตัวอย่าง) */
-    if (years) meta += '<div><dt>ประสบการณ์</dt><dd><span id="heroYrs">' + years + '</span> ปี' + (YR.intern ? ' <span class="hero-note">(รวมฝึกงาน)</span>' : '') + '</dd></div>';
-    if (has(P.location)) meta += '<div><dt>อยู่ที่</dt><dd><span' + pe('profile.location') + '>' + esc(P.location) + '</span></dd></div>';
-    if (STATUS[P.status]) meta += '<div><dt>สถานะ</dt><dd class="hero-st"' + pk('status', 'profile') + ' data-status="' + (P.status === 'closed' ? 'closed' : 'open') + '"><span class="hero-dot" aria-hidden="true"></span><span class="hero-stl">' + STATUS[P.status] + '</span>' + (D.sample ? tag('ตัวอย่าง') : '') + '</dd></div>';
+    /* ทักษะเกิน SK_LIM ย่อเป็นปุ่ม +N (หน้าเว็บจริง) · หลังบ้านโชว์ครบให้แก้ได้ */
+    /* เครื่องมือที่รู้จัก = โลโก้วงกลม (ไฟล์ใน public/logos · เจ้าของเคาะ ธ.ค. 2026) · หน้าเว็บจริงโชว์แค่โลโก้ ชี้แล้วขึ้นชื่อ · หลังบ้านโชว์โลโก้ + ชื่อให้แก้ได้ */
+    var LOGOS = { figma: 1, notion: 1, jira: 1, confluence: 1, trello: 1, claude: 1, chatgpt: 1, gemini: 1 };
+    var lgK = function (s) { var k = String(s || '').toLowerCase().replace(/[^a-z]/g, ''); return LOGOS[k] ? k : ''; };
+    var skLi = function (s, i, lim) { var more = !EDIT && i >= lim, k = lgK(s);
+      if (k) return '<li class="sk-lg' + (k === 'notion' || k === 'chatgpt' ? ' sk-lg-k sk-lg-t' : k === 'gemini' ? ' sk-lg-t' : '') + (EDIT ? ' sk-lg-e' : '') + (more ? ' sk-more' : '') + '"' + (EDIT ? '' : ' data-name="' + esc(s) + '"') + ' style="--li:' + i + '"><img src="/logos/' + k + '.png" alt="" width="28" height="28" decoding="async"><span' + (EDIT ? '' : ' class="vh"') + '><span' + pe(SKP[s]) + '>' + esc(s) + '</span></span></li>';
+      return '<li' + (more ? ' class="sk-more"' : '') + '><span' + pe(SKP[s]) + '>' + esc(s) + '</span></li>'; };
+    var skAll = function (items, lim) { lim = lim || SK_LIM; if (items.length && items.filter(lgK).length * 2 >= items.length) lim = 99;   /* กลุ่มที่เป็นโลโก้เกินครึ่ง (กลุ่มเครื่องมือ) โชว์ครบ: วงเล็ก ไม่กินที่ */ var x = EDIT ? 0 : Math.max(0, items.length - lim); return items.map(function (s, i) { return skLi(s, i, lim); }).join('') + (x ? '<li class="sk-xl"><button type="button" class="sk-x" aria-expanded="false" data-more="+' + x + '">+' + x + '</button></li>' : ''); };
+    /* บรรทัดข้อมูลย่อ: ตำแหน่ง · ไอคอนสถานที่ · ไอคอนประสบการณ์ (ไม่มีข้อมูล = ไม่ขึ้น) */
+    if (has(P.role)) meta += '<span class="hero-si"><span class="ms" aria-hidden="true">work</span><span' + pe('profile.role') + '>' + esc(P.role) + '</span></span>'; else if (SHOW_EMPTY) meta += '<span class="hero-si">' + ph('ตำแหน่ง') + '</span>';
+    if (has(P.location)) meta += '<span class="hero-si"><span class="ms" aria-hidden="true">location_on</span><span class="vh">อยู่ที่ </span><span' + pe('profile.location') + '>' + esc(P.location) + '</span></span>';
+    if (years) meta += '<span class="hero-si"><span class="ms" aria-hidden="true">schedule</span><span class="vh">ประสบการณ์ </span>' + yrsH() + (YR.intern ? ' <span class="hero-note">(รวมฝึกงาน)</span>' : '') + '</span>';
+    var skH =
+      (has(P.skills) ? (skillsView(P) === 'group'
+        ? '<div class="hero-skg" data-hs style="--s:5">' + P.skillSets.map(function (g, gi) { return !has(g.items) ? '' : '<div class="hero-skr"><span class="hero-skl"><span' + pe('profile.skillSets.' + gi + '.name') + '>' + esc(g.name || 'อื่นๆ') + '</span></span><ul class="hero-sk" aria-label="ทักษะ ' + esc(g.name) + '">' + skAll(g.items, SKG_LIM) + pal('profile.skillSets.' + gi + '.items', 'เพิ่มทักษะ') + '</ul></div>'; }).join('') + '</div>'
+        : '<ul class="hero-sk" aria-label="ทักษะเด่น" data-hs style="--s:5">' + skAll(P.skills) + pal('profile.skillSets.0.items', 'เพิ่มทักษะ') + '</ul>') : '');
     hero.setAttribute('data-pf', 'profile');
-    hero.innerHTML =
-      heroId() +
+    hero.classList.toggle('hero-d', !!skH);
+    /* เปิดพอร์ตแบบวงผลงาน (site.intro = 'stage', เจ้าของเคาะ ธ.ค. 2026 · ref วงม้าหมุน 3D): เฉพาะตอนเปิดครั้งแรกในเครื่องนี้
+       พื้นสว่าง ตำแหน่ง/ที่อยู่ขึ้นก่อน → ชื่อเขียนลายมือทีละตัว · ใต้ชื่อเป็นวงปกงานหมุนช้าๆ → ม่านยกขึ้น เผยหน้าแรกแบบเดิม
+       ใช้ปกของงานที่ปักหมุด (สูงสุด 5) · ปักไม่ถึง 3 เติมงานถัดไปตามลำดับจนครบ 5 · ไม่ดึงรูปในเคส (กัน wireframe/flow หลุดมา)
+       ครั้งต่อไป / หลังบ้าน / ขอลดการเคลื่อนไหว = ไม่มีม่าน · กด ข้าม / เลื่อน / กดปุ่มใดก็ได้ = ยกม่านทันที */
+    /* ขึ้นครั้งเดียวต่อการเปิดแท็บ (sessionStorage): กดไปหน้าอื่นแล้วกลับมา = ไม่ขึ้นซ้ำ · ปิดแท็บแล้วเปิดใหม่ = ขึ้นอีก (เจ้าของขอ ธ.ค. 2026) */
+    var seen = function () { try { return !!sessionStorage.getItem(KEYS.intro); } catch (e) { return true; } };
+    var stageIntro = function () {
+      var FORCE = /[?&]intro=1/.test(location.search);   /* ?intro=1 = เล่นม่านเปิดซ้ำได้ทุกครั้ง (ไว้ลองดู) */
+      if (EDIT || !(FORCE || (D.site && D.site.intro === 'stage')) || !document.documentElement.classList.contains('m-on') || (!FORCE && seen()) || document.getElementById('stOv')) return;
+      var WS = (D.works || []).filter(function (w) { return w && w.cover && !w.hidden; });
+      var pick = WS.filter(function (w) { return w.pinned; }).slice(0, 5);
+      if (pick.length < 3) WS.forEach(function (w) { if (pick.length < 5 && pick.indexOf(w) < 0) pick.push(w); });
+      if (!pick.length) return;
+      try { sessionStorage.setItem(KEYS.intro, '1'); } catch (e) {}
+      var L = pick.length, N = Math.min(12, L * Math.ceil(10 / L));   /* วงแคบ 10–12 ใบ (เห็นครึ่งหน้าราว 5 ใบ): ปกซ้ำวนกัน */
+      var cards = ''; for (var ci = 0; ci < N; ci++) cards += '<span class="st-c" style="--p:' + (ci / N).toFixed(3) + ';transform:rotateY(' + (ci * 360 / N).toFixed(2) + 'deg) translateZ(var(--rz))"><img src="' + esc(pick[ci % L].cover) + '" alt="" decoding="async"></span>';
+      var nmT = String(P.name || '').trim(), ni = 0;
+      var nmH = nmT.split(/\s+/).map(function (w, wi) { if (wi) ni += 2; return '<span class="st-w">' + w.split('').map(function (ch) { return '<span class="st-lt" style="--n:' + (ni++) + '">' + esc(ch) + '</span>'; }).join('') + '</span>'; }).join('<span class="st-sp"> </span>');
+      var eb = (has(P.role) ? '<span><span class="ms" aria-hidden="true">work</span>' + esc(P.role) + '</span>' : '') + (has(P.location) ? '<span><span class="ms" aria-hidden="true">location_on</span>' + esc(P.location) + '</span>' : '');
+      var ov = document.createElement('div'); ov.id = 'stOv'; ov.className = 'st-ov st-wait'; ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML = '<div class="st-scene"><div class="st-rw" style="--rz:calc(var(--cw) * ' + (N * 0.18).toFixed(2) + ')"><div class="st-ring">' + cards + '</div></div></div>' +
+        '<div class="st-in">' + (nmT ? '<p class="st-name">' + nmH + '</p>' : '') + (eb ? '<p class="st-eb">' + eb + '</p>' : '') + '</div><button type="button" class="st-skip" tabindex="-1">ข้าม</button>';
+      var WD = 700 + ni * 65 + 200; ov.style.setProperty('--wd', WD + 'ms');   /* เวลาที่เขียนชื่อเสร็จ: ชื่อเลื่อนขึ้น → วงขึ้น → ตำแหน่งขึ้น */
+      var H = document.documentElement; H.classList.add('st-hold'); (document.querySelector('.pg-home') || document.body).appendChild(ov);
+      var done = false, tm, off = function () {
+        if (done) return; done = true; clearTimeout(tm); ['wheel', 'touchmove', 'keydown'].forEach(function (e) { removeEventListener(e, off); });
+        ov.classList.add('st-out'); H.classList.remove('st-hold');
+        setTimeout(function () { ov.remove(); }, 900);
+      };
+      ov.onclick = off; ['wheel', 'touchmove', 'keydown'].forEach(function (e) { addEventListener(e, off, { passive: true }); });
+      /* รอปกโหลดก่อนค่อยเริ่ม (ไม่ให้เห็นการ์ดว่าง) · รอไม่เกิน 1.5 วิ */
+      var imgs = [].slice.call(ov.querySelectorAll('.st-c img'));
+      var go = function () { if (done || ov.classList.contains('st-play')) return; ov.classList.remove('st-wait'); ov.classList.add('st-play'); tm = setTimeout(off, WD + 3200); };
+      Promise.all(imgs.slice(0, L).map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })).then(go);
+      setTimeout(go, 1500);
+    };
+    hero.innerHTML = '<div class="hero-main">' +
+      heroId() + (meta ? '<p class="hero-meta hero-sub" data-hs style="--s:1">' + meta + '</p>' : '') +   /* ตำแหน่ง · ที่อยู่ · ประสบการณ์ ใต้ชื่อ (เจ้าของเคาะกลับที่เดิม ธ.ค. 2026) */
       (lines.length ? '<h1' + HS + '>' + lines.map(function (l, i) { return '<span class="hl' + ({ h2: ' hl-2', h3: ' hl-3' }[HZ[l.i]] || '') + '" style="--l:' + i + '"><span' + pe('profile.headline.' + l.i) + '>' + esc(l.t) + '</span></span>'; }).join('') + '</h1>' : '<h1 class="vh">' + esc(P.name) + (has(P.role) ? ' · ' + esc(P.role) : '') + '</h1>') +  /* ประโยคหลักไม่บังคับ (decisions #101) */
       (has(P.lede) ? '<p class="hero-lede" data-hs style="--s:4"><span' + pe('profile.lede', 1) + '>' + esc(P.lede) + '</span>' + (P.ledeDraft && D.sample ? ' ' + tag('ร่าง · แก้เป็นคำของคุณ') : '') + '</p>' : (SHOW_EMPTY ? '<p class="hero-lede" data-hs style="--s:4">' + ph('คำเกริ่น 1–2 บรรทัด') + '</p>' : '')) +
-      (has(P.skills) ? (skillsView(P) === 'group'
-        ? '<div class="hero-skg" data-hs style="--s:5">' + P.skillSets.map(function (g, gi) { return !has(g.items) ? '' : '<div class="hero-skr"><span class="hero-skl"><span' + pe('profile.skillSets.' + gi + '.name') + '>' + esc(g.name || 'อื่นๆ') + '</span></span><ul class="hero-sk" aria-label="ทักษะ ' + esc(g.name) + '">' + g.items.map(skLi).join('') + pal('profile.skillSets.' + gi + '.items', 'เพิ่มทักษะ') + '</ul></div>'; }).join('') + '</div>'
-        : '<ul class="hero-sk" aria-label="ทักษะเด่น" data-hs style="--s:5">' + P.skills.map(skLi).join('') + pal('profile.skillSets.0.items', 'เพิ่มทักษะ') + '</ul>') : '') +
-      '<div class="hero-row" data-hs style="--s:6"><dl class="hero-meta">' + meta + '</dl><div class="cta">' + (EDIT || has((D.contact || {}).email) || ((D.contact || {}).links || []).some(function (l) { return has(l.url); }) ? '<a class="btn btn-primary" href="#form">ติดต่อ</a>' : '') + '' +
-      (has(RSM) ? '<a class="btn btn-outline" href="' + esc(RSM) + '" download' + (P.resumeFile && P.resumeFile.src ? '="' + esc(P.resumeFile.name || 'resume.pdf') + '"' : '') + '>Resume</a>' : '') + '</div></div>';
+      '<div class="hero-row" data-hs style="--s:6"><div class="cta">' + (EDIT || has((D.contact || {}).email) || ((D.contact || {}).links || []).some(function (l) { return has(l.url); }) ? '<a class="btn btn-primary" href="#form">ติดต่อ</a>' : '') + '' +
+      (has(RSM) ? '<a class="btn btn-outline" href="' + esc(RSM) + '" download' + (P.resumeFile && P.resumeFile.src ? '="' + esc(P.resumeFile.name || 'resume.pdf') + '"' : '') + '>Resume</a>' : '') + '</div></div></div>' +
+      (skH ? '<aside class="hero-side" aria-label="ทักษะ">' + skH + '</aside>' : '');
+    stageIntro();
+    if (!EDIT && !window.__pfSkX) { window.__pfSkX = 1; document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('.sk-x') : null; if (!b) return; var box = b.closest('.hero-sk,.xp-sk'); if (!box) return; var o = box.classList.toggle('sk-open'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? 'ย่อ' : (b.getAttribute('data-more') || ''); }); }
   }
 
   var SEC = D.sections || {};
@@ -125,11 +187,11 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
     var ol = $('pcL');
     if (ol) ol.innerHTML = steps.map(function (s, i) {
       var n = ('0' + (i + 1)).slice(-2), id = i + 1, pb = 'process.' + (D.process || []).indexOf(s);
-      var pcC = steps.length > 5 ? Math.ceil(steps.length / 2) : steps.length; return '<li class="pc-s' + (steps.length > 5 && i >= pcC ? ' pc-r2' : '') + (steps.length > 5 && i === pcC - 1 ? ' pc-end' : '') + '" data-item="' + esc(s.id || '') + '" style="--i:' + i + '">' + BO + ' class="pc-b" id="pcB' + id + '" aria-expanded="' + (i === 0) + '" aria-controls="pcP' + id + '"><span class="pc-dot" aria-hidden="true"></span><span class="pc-n">' + n + '</span><span class="pc-t"><span' + pe(pb + '.title') + '>' + esc(s.title) + '</span></span><span class="pc-sm"><span' + pe(pb + '.summary') + '>' + esc(s.summary) + '</span></span><span class="ms pc-chev" aria-hidden="true">expand_more</span>' + BC +
+      var pcR = steps.length > 5 ? Math.ceil(steps.length / 5) : 1, pcC = Math.ceil(steps.length / pcR), pcRow = Math.floor(i / pcC) + 1; return '<li class="pc-s' + (pcRow > 1 ? ' pc-r2' : '') + (pcR > 1 && (i + 1) % pcC === 0 && i < steps.length - 1 ? ' pc-end' : '') + '" data-item="' + esc(s.id || '') + '" style="--i:' + i + ';--r:' + pcRow + '">' + BO + ' class="pc-b" id="pcB' + id + '" aria-expanded="' + (i === 0) + '" aria-controls="pcP' + id + '"><span class="pc-dot" aria-hidden="true"></span><span class="pc-n">' + n + '</span><span class="pc-t"><span' + pe(pb + '.title') + '>' + esc(s.title) + '</span></span><span class="pc-sm"><span' + pe(pb + '.summary') + '>' + esc(s.summary) + '</span></span><span class="ms pc-chev" aria-hidden="true">expand_more</span>' + BC +
         '<div class="pc-p" id="pcP' + id + '" role="region" aria-labelledby="pcB' + id + '"><div class="pc-pi"><p class="pc-h"><span aria-hidden="true">' + n + '</span><b class="pc-ht"' + pe(pb + '.title') + '>' + esc(s.title) + '</b></p><p class="pc-d"><span' + pe(pb + '.detail', 1) + '>' + esc(s.detail) + '</span></p>' +
         (has(s.outputs) ? '<p class="pc-gl">ได้อะไรจากขั้นนี้</p><div class="pc-out">' + s.outputs.map(function (o, oi) { return '<span><span' + pe(pb + '.outputs.' + oi) + '>' + esc(o) + '</span></span>'; }).join('') + pa(pb + '.outputs', 'เพิ่ม') + '</div>' : '') + '</div></div></li>';
     }).join('');
-    if (ol) { ol.style.setProperty('--n', steps.length); ol.style.setProperty('--cols', steps.length > 5 ? Math.ceil(steps.length / 2) : Math.max(steps.length, 1)); ol.setAttribute('data-rows', steps.length > 5 ? '2' : '1'); }   /* แถวละไม่เกิน 5 ขั้น · 6–10 ขั้น = ขึ้นแถวที่สอง */
+    if (ol) { ol.style.setProperty('--n', steps.length); var R0 = steps.length > 5 ? Math.ceil(steps.length / 5) : 1; ol.style.setProperty('--cols', Math.max(Math.ceil(steps.length / R0), 1)); ol.style.setProperty('--rows', R0); ol.setAttribute('data-rows', String(Math.min(R0, 2))); }   /* แถวละไม่เกิน 5 ขั้น แบ่งแถวให้เท่ากัน (6–10 = 2 แถว · 11–15 = 3 แถว …) ไม่จำกัดจำนวนขั้น */
   }
 
   var cs = document.getElementById('case');
@@ -163,26 +225,46 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
     var srt = function (arr, mode) { if (mode === 'manual') return arr; return arr.sort(function (a, b) { return mode === 'asc' ? yr(a) - yr(b) : yr(b) - yr(a); }); };
     edu = edu.slice(); srt(jobs, (D.order || {}).experience); srt(edu, (D.order || {}).education);
     if (!jobs.length && !edu.length && !EDIT) xp.hidden = true;
-    var sk = function (a, b) { return has(a) ? '<div class="xp-sk">' + a.map(function (s, i) { return '<span><span' + pe(b && b + '.' + i) + '>' + esc(s) + '</span></span>'; }).join('') + pa(b, 'เพิ่ม') + '</div>' : ''; };
+    var XS_LIM = 8;   /* ทักษะในแต่ละตำแหน่งเกิน XS_LIM ย่อเป็นปุ่ม +N (หน้าเว็บจริง) */
+    var sk = function (a, b) { if (!has(a)) return ''; var x = EDIT ? 0 : Math.max(0, a.length - XS_LIM); return '<div class="xp-sk">' + a.map(function (s, i) { return '<span' + (!EDIT && i >= XS_LIM ? ' class="sk-more"' : '') + '><span' + pe(b && b + '.' + i) + '>' + esc(s) + '</span></span>'; }).join('') + (x ? '<button type="button" class="sk-x" aria-expanded="false" data-more="+' + x + '">+' + x + '</button>' : '') + pa(b, 'เพิ่ม') + '</div>'; };
     var pts = function (a, b) { a = a || []; return has(a.filter(has)) ? '<ul class="xp-pts">' + a.map(function (s, i) { return has(s) ? '<li><span' + pe(b && b + '.' + i, 1) + '>' + esc(s) + '</span></li>' : ''; }).join('') + pal(b, 'เพิ่มข้อ') + '</ul>' : ''; };
     var grp = function (lb, inner) { return inner ? '<div class="xp-g"><p class="xp-gl">' + lb + '</p>' + inner + '</div>' : ''; };
-    var row = function (id, period, title, sub, kind, label, body, start, x) {
-      var lg = x && x.logo ? '<img class="xp-lg" src="' + esc(x.logo) + '" alt="">' : '';
+    var row = function (id, period, title, sub, kind, label, body, start, x, open, grouped) {
+      if (open === undefined) open = !!body;
+      var lg = !grouped && x && x.logo ? '<img class="xp-lg" src="' + esc(x.logo) + '" alt="">' : '';
       var xk = x && D.experience.indexOf(x) >= 0 ? 'experience.' + D.experience.indexOf(x) : x && (D.education || []).indexOf(x) >= 0 ? 'education.' + D.education.indexOf(x) : '';
       var isJob = /^experience/.test(xk), tp = xk ? (isJob ? pe(xk + '.title') : pk('degree', xk)) : '', op = xk ? pe(xk + '.org') : '';
-      return '<li class="xp-i" data-item="' + esc((x && x.id) || '') + '"' + (start ? ' data-start="' + esc(start) + '"' : '') + '>' + BO + ' class="xp-b" aria-expanded="' + !!body + '" aria-controls="' + id + '"><span class="xp-y"><span' + pk('period', xk) + '>' + (has(period) ? esc(period) : ph('ปี')) + '</span></span><span class="xp-t' + (lg ? ' has-lg' : '') + '">' + lg + '<span class="xp-tx"><b><span' + tp + '>' + esc(title) + '</span></b>' + (has(sub) ? '<span class="xp-c"><span' + op + '>' + esc(sub) + '</span></span>' : '') + '</span></span><span class="xp-k"><span' + pk(isJob ? 'type' : 'honors', xk) + '>' + (has(kind) ? esc(kind) : (EDIT && xk && !isJob ? '<i class="tbd-tag">เกียรตินิยม</i>' : '')) + '</span></span><span class="ms xp-chev" aria-hidden="true">expand_more</span>' + BC +
-        '<div class="xp-p' + (body ? ' open' : '') + '" id="' + id + '" role="region" aria-label="' + esc(label) + '"><div class="xp-pi">' + body + '</div></div></li>';
+      /* แบบ 2 (ธ.ค. 2026): ไม่มีคอลัมน์วันที่ด้านซ้าย · บริษัท · ประเภท · ช่วงเวลา อยู่บรรทัดเล็กใต้ชื่อ · ขวาเหลือปุ่มกาง/ยุบ */
+      var kH = has(kind) ? esc(kind) : (EDIT && xk && !isJob ? '<i class="tbd-tag">เกียรตินิยม</i>' : '');
+      var mp = [];
+      if (has(sub)) mp.push('<span' + op + '>' + esc(sub) + '</span>');
+      if (kH) mp.push('<span' + pk(isJob ? 'type' : 'honors', xk) + '>' + kH + '</span>');
+      if (has(period) || EDIT) mp.push('<span' + pk('period', xk) + '>' + (has(period) ? esc(period) : ph('ปี')) + '</span>');
+      return '<li class="xp-i' + (lg ? ' has-lg' : '') + '" data-item="' + esc((x && x.id) || '') + '"' + (start ? ' data-start="' + esc(start) + '"' : '') + '>' + BO + ' class="xp-b" aria-expanded="' + (!!body && open) + '" aria-controls="' + id + '"><span class="xp-t' + (lg ? ' has-lg' : '') + '">' + lg + '<span class="xp-tx"><b><span' + tp + '>' + esc(title) + '</span></b>' + (mp.length ? '<span class="xp-m">' + mp.join('<span class="xp-dot" aria-hidden="true"> · </span>') + '</span>' : '') + '</span></span><span class="ms xp-chev" aria-hidden="true">expand_more</span>' + BC +
+        '<div class="xp-p' + (body && open ? ' open' : '') + '" id="' + id + '" role="region" aria-label="' + esc(label) + '"><div class="xp-pi">' + body + '</div></div></li>';
     };
     var EF = !!((D.order || {}).eduFirst) && edu.length > 0;   /* การศึกษาขึ้นก่อน: หัวข้อใหญ่เป็น “การศึกษา” ประสบการณ์ย้ายไปเป็นหัวข้อรอง */
     var html = '<div class="sh"><div><h2 id="xpH">' + (EF ? 'การศึกษา' : 'ประสบการณ์') + '</h2>' + MOCK + '</div></div>', hJ = '', hE = '';
-    hJ += jobs.length ? '<ol class="xp-l">' + jobs.map(function (j, i) {
+    /* ตำแหน่งที่ติดกันและชื่อบริษัทเดียวกัน รวมไว้ใต้หัวบริษัท · แสดงผลอย่างเดียว ไม่แก้ข้อมูล */
+    var okey = function (j) { return String(j.org || '').trim().toLowerCase(); };
+    var runs = []; jobs.forEach(function (j) { var last = runs[runs.length - 1]; if (last && okey(j) && okey(last[0]) === okey(j)) last.push(j); else runs.push([j]); });
+    var jn = 0, jRow = function (j, grouped) { var i = jn++;
       var rel = j.related && CASES[j.related] ? '<a class="xp-rel" href="' + ROUTES.case + '?p=' + encodeURIComponent(j.related) + '">' + esc(CASES[j.related].title) + '<span class="ms" aria-hidden="true">arrow_forward</span></a>' : '';
-      return row('xpP' + (i + 1), j.period, j.title, j.org, j.type, 'รายละเอียด ' + j.title, grp('ทำอะไรบ้าง', pts(j.points, 'experience.' + D.experience.indexOf(j) + '.points')) + grp('ทักษะที่ใช้', sk(j.skills, 'experience.' + D.experience.indexOf(j) + '.skills')) + grp('ผลงานที่เกี่ยวข้อง', rel), j.start, j);
+      var bodyH = grp('ทำอะไรบ้าง', pts(j.points, 'experience.' + D.experience.indexOf(j) + '.points')) + grp('ทักษะที่ใช้', sk(j.skills, 'experience.' + D.experience.indexOf(j) + '.skills')) + grp('ผลงานที่เกี่ยวข้อง', rel);
+      return row('xpP' + (i + 1), j.period, j.title, grouped ? '' : j.org, j.type, 'รายละเอียด ' + j.title, bodyH, j.start, j, EDIT || i === 0, grouped);
+    };
+    var span = function (g) { g = g.slice().sort(function (p, q) { return yr(q) - yr(p); }); var A = String(g[g.length - 1].period || '').split(/\s+[–-]\s+/), B = String(g[0].period || '').split(/\s+[–-]\s+/); return A[0] && B.length ? A[0] + ' – ' + B[B.length - 1] : ''; };
+    hJ += jobs.length ? '<ol class="xp-l">' + runs.map(function (g) {
+      if (g.length < 2) return jRow(g[0], false);
+      var lg = g[0].logo || (g.filter(function (j) { return j.logo; })[0] || {}).logo;
+      return '<li class="xp-co"><div class="xp-coh"><span class="xp-t' + (lg ? ' has-lg' : '') + '">' + (lg ? '<img class="xp-lg" src="' + esc(lg) + '" alt="">' : '') + '<span class="xp-tx"><b><span' + pe('experience.' + D.experience.indexOf(g[0]) + '.org') + '>' + esc(g[0].org) + '</span></b><span class="xp-m">' + g.length + ' ตำแหน่ง' + (span(g) ? '<span class="xp-dot" aria-hidden="true"> · </span>' + esc(span(g)) : '') + '</span></span></span></div><ol class="xp-l xp-sub">' + g.map(function (j) { return jRow(j, true); }).join('') + '</ol></li>';
     }).join('') + '</ol>' : (EDIT ? ph('เพิ่มประวัติงาน') : '');
     if (edu.length) hE += (EF ? '' : '<h3 class="xp-h2">การศึกษา</h3>') + '<ol class="xp-l">' + edu.map(function (e, i) {
       var fl = (e.files || []).filter(function (f) { return f && f.src; }), att = fl.length ? '<ul class="xp-pts">' + fl.map(function (f) { return '<li><a href="' + esc(f.src) + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a></li>'; }).join('') + '</ul>' : '';
-      var dl = [['คณะ', e.faculty], ['เกรดเฉลี่ย', e.gpa], ['เกียรตินิยม', (e.honors || '').replace(/^เกียรตินิยม/, '')]].filter(function (x) { return has(x[1]); });
-      return row('xpE' + (i + 1), e.period, e.degree, e.org, e.honors, 'รายละเอียดการศึกษา', (dl.length ? '<dl class="xp-dl">' + dl.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + grp('ผลงานเด่น', pts(e.highlights, 'education.' + D.education.indexOf(e) + '.highlights')) + grp('ทักษะที่ได้', sk(e.skills, 'education.' + D.education.indexOf(e) + '.skills')) + grp('กิจกรรม', pts(e.activities, 'education.' + D.education.indexOf(e) + '.activities')) + grp('เอกสารแนบ', att), null, e);
+      /* เกียรตินิยมต่อท้ายเกรดเป็นวงเล็บสีเทา (ไม่แยกช่อง) · ไม่มีเกรด = อยู่ในบรรทัดเล็กใต้ชื่อเหมือนเดิม */
+      var hon = has(e.gpa) && has(e.honors);
+      var dl = [['คณะ', e.faculty ? esc(e.faculty) : ''], ['เกรดเฉลี่ย', has(e.gpa) ? esc(e.gpa) + (hon ? ' <span class="xp-hon">(<span>' + esc(e.honors) + '</span>)</span>' : '') : '']].filter(function (x) { return has(x[1]); });
+      return row('xpE' + (i + 1), e.period, e.degree, e.org, hon && !EDIT ? '' : e.honors, 'รายละเอียดการศึกษา', (dl.length ? '<dl class="xp-dl">' + dl.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' : '') + grp('ผลงานเด่น', pts(e.highlights, 'education.' + D.education.indexOf(e) + '.highlights')) + grp('ทักษะที่ได้', sk(e.skills, 'education.' + D.education.indexOf(e) + '.skills')) + grp('กิจกรรม', pts(e.activities, 'education.' + D.education.indexOf(e) + '.activities')) + grp('เอกสารแนบ', att), null, e, EDIT || i === 0);
     }).join('') + '</ol>';
     html += EF ? hE + (jobs.length || EDIT ? '<h3 class="xp-h2">ประสบการณ์</h3>' + hJ : '') : hJ + hE;
     xp.innerHTML = html;
@@ -209,7 +291,7 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
   var FT = (D.site && D.site.footer) || {};
   document.querySelectorAll('.ftr').forEach(function (f) {
     f.setAttribute('data-pf', 'footer');
-    var s = f.querySelector(':scope > span:first-child'); if (s) s.textContent = '© ' + ((D.site && D.site.year) || new Date().getFullYear()) + ' ' + ((D.profile && (D.profile.fullName || D.profile.name)) || '');
+    var s = f.querySelector(':scope > span:first-child'); if (s) s.textContent = '© ' + new Date().getFullYear() + ' '   /* ปีปัจจุบันเสมอ ไม่ต้องแก้ทุกปี (เจ้าของขอ ธ.ค. 2026) */ + '' + ((D.profile && (D.profile.fullName || D.profile.name)) || '');
     var nv = f.querySelector('.ftr-nav'), tp = f.querySelector('.ftr-top');
     if (nv) { nv.querySelectorAll('a[href="components.html"]').forEach(function (a) { a.remove(); }); nv.hidden = FT.links === false; }
     if (tp) tp.hidden = false;   /* ปุ่มกลับขึ้นบนมีเสมอ (เอาตัวเลือกออก 2026-10-13) */
@@ -234,6 +316,8 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
   if (hero && nm) document.title = nm + ' · ' + ((D.profile && D.profile.role) || 'Portfolio');
 
   if (!EDIT) ['case', 'exp', 'form'].forEach(function (id) { var el = document.getElementById(id); if (el && !el.hidden) el.setAttribute('data-rv', ''); });
+  /* การ์ดผลงานขึ้นทีละใบ · หัวข้อแต่ละส่วนยกขึ้น */
+  if (!EDIT) { ['wkGrid', 'wkList'].forEach(function (id) { var el = document.getElementById(id); if (el) el.setAttribute('data-rv-stagger', ''); }); var rh = [].filter.call(document.querySelectorAll('main h2'), function (h) { return !h.closest('[data-hs]') && !h.closest('.cp-ch') && !h.classList.contains('m-rise'); }); if (rh.length && 'IntersectionObserver' in window && document.documentElement.classList.contains('m-on')) { /* หัวข้อส่วนยกขึ้น: ใช้ตัวสังเกตของตัวเอง ไม่พึ่งลำดับการเริ่มของระบบลูกเล่น */ var rio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; rio.unobserve(e.target); var t = e.target; t.classList.add('is-in'); setTimeout(function () { t.classList.add('rv-done'); }, 800); }); }, { rootMargin: '0px 0px -10% 0px' }); rh.forEach(function (h) { h.classList.add('m-rise'); h.setAttribute('data-rise', ''); rio.observe(h); }); } }
   /* ---------- สลับโหมดสว่าง/มืด: สีทั้งหน้าค่อยๆ เปลี่ยน 160ms (duration-fast · ease-standard) แทนการตัดฉับ ----------
      ไล่สีพื้น ตัวอักษร เส้นขอบ ของทุกชิ้นพร้อมกัน (ใช้ได้ทุกเบราว์เซอร์) · ขอลดการเคลื่อนไหว = เปลี่ยนทันที */
   var setMode = function (v, quiet) {
@@ -243,6 +327,13 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
       try { localStorage.setItem('theme', v); } catch (e) {} };
     if (root.getAttribute('data-theme') === v) return;
     if (quiet || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+    /* สลับธีมแบบวงขยายจากปุ่ม (View Transitions) · เบราว์เซอร์ที่ไม่รองรับ = ไล่สีแบบเดิม */
+    var tb = document.getElementById('theme'), dd = document as any;
+    if (tb && dd.startViewTransition) {
+      var rc = tb.getBoundingClientRect(), x = rc.left + rc.width / 2, y = rc.top + rc.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      dd.startViewTransition(apply).ready.then(function () { root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] }, { duration: 560, easing: 'cubic-bezier(.2,0,0,1)', pseudoElement: '::view-transition-new(root)' }); }).catch(function () {});
+      return;
+    }
     root.classList.add('pf-thm'); apply(); setTimeout(function () { root.classList.remove('pf-thm'); }, 200);
   };
   PF.setMode = setMode;
@@ -292,7 +383,7 @@ export function renderTemplate(env: TemplateEnv): SiteRuntime {
       if (kind === 'type') return { title: 'ประเภทงาน', f: [O('', base + '.type', ['งานประจำ', 'ฟรีแลนซ์', 'สัญญาจ้าง', 'ฝึกงาน'].map(function (v) { return [v, v]; }), x.type)] };
       if (kind === 'honors') return { title: 'เกียรตินิยม', f: [O('', base + '.honors', [['', 'ไม่มี'], ['เกียรตินิยมอันดับ 1', 'อันดับ 1'], ['เกียรตินิยมอันดับ 1 (เหรียญทอง)', 'อันดับ 1 เหรียญทอง'], ['เกียรตินิยมอันดับ 2', 'อันดับ 2']], x.honors || '')] };
       if (kind === 'degree') return { title: 'วุฒิและสาขา', f: [{ t: 's', label: 'สาขา', path: base + '.major', v: x.major || '', ph: 'เช่น ออกแบบนิเทศศิลป์' }, O('วุฒิ', base + '.level', (EDU_LEVELS || []).map(function (v) { return [v, v]; }), x.level || '')] };
-      if (kind === 'status') return { title: 'สถานะรับงาน', f: [O('', 'profile.status', [['open', 'Open to work'], ['freelance', 'Open to freelance'], ['closed', 'Not available']], (D.profile || {}).status)] };
+      if (kind === 'status') return { title: 'สถานะรับงาน', f: [O('', 'profile.status', [['open', 'Open to work'], ['freelance', 'Open to freelance'], ['both', 'Open to work + freelance'], ['closed', 'Not available']], (D.profile || {}).status)] };
       if (kind === 'wcat') return { title: 'หมวดของงานนี้', f: [O('', base + '.cat', [['', 'ไม่ใส่หมวด']].concat((D.workCats || []).map(function (c) { return [c, c]; })), x.cat || ''), { t: 's', label: 'หรือพิมพ์หมวดใหม่ แล้วกด Enter', path: base + '.cat', v: '', ph: 'เช่น Mobile app', newcat: 1 }] };
       if (kind === 'wyear') return { title: 'ปีของงานนี้', f: [{ t: 'n', label: 'ปี ค.ศ.', path: base + '.year', v: x.year || '', ph: String(new Date().getFullYear()) }, { t: 'c', label: 'ยังทำอยู่', path: base + '.wip', v: !!x.wip }] };
       if (kind === 'ctime') return { title: 'ระยะเวลา', f: [{ t: 'n', label: 'จำนวน', path: base + '.timeN', v: x.timeN == null ? '' : x.timeN, ph: '8', max: 3 }, { t: 'g', label: 'หน่วย', path: base + '.timeU', v: x.timeU || 'สัปดาห์', opts: ['วัน', 'สัปดาห์', 'เดือน', 'ปี'].map(function (v) { return [v, v]; }), req: 1 }] };
