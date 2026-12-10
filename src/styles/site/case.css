@@ -224,7 +224,7 @@
 @media (max-width:1099px){
   :where(.pg-case) main.wrap:has(>.cp){max-width:1120px}
   :where(.pg-case) .cp{display:flex;flex-direction:column;align-items:stretch}:where(.pg-case) .cp-main{display:contents}
-  :where(.pg-case) .cp-main>.wk-back{order:1;align-self:flex-start}:where(.pg-case) .cp-hd{order:2}:where(.pg-case) .cp-meta{order:3}:where(.pg-case) .cp-act{order:4}:where(.pg-case) .cp-toc{order:5;position:static;max-height:none;margin:0 0 var(--space-8);padding:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-lg)}:where(.pg-case) .cp-body{order:6}
+  :where(.pg-case) .cp-main>.wk-back{order:1;align-self:flex-start}:where(.pg-case) .cp-hd{order:2}:where(.pg-case) .cp-meta{order:3}:where(.pg-case) .cp-act{order:4}:where(.pg-case) .cp-toc{order:5;position:static;max-height:none;overflow:visible;overscroll-behavior:auto;margin:0 0 var(--space-8);padding:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-lg)}:where(.pg-case) .cp-body{order:6}
 }
 @media (max-width:600px){:where(.pg-case) .cp-cover{width:132px}:where(.pg-case) .cp-part{margin:56px 0 var(--space-8);padding-top:var(--space-8)}}
 
