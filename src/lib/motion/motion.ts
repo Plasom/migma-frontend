@@ -327,8 +327,26 @@ export function startMotion(): () => void {
     };
     el.addEventListener(isV ? 'loadeddata' : 'load', done, { once: true }); el.addEventListener('error', done, { once: true });
   });
-  shim(document);
-  const mo2 = new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n instanceof Element) shim(n); })));
+  /* ภาพปกผลงานที่เป็น background-image: ไม่ให้ภาพค่อยๆ วาดทีละแถบ · พื้นเทาเท่าขนาดจริงจนโหลดเสร็จ แล้วจางเข้า (เกณฑ์เวลาเดียวกับด้านบน) */
+  const BGS = '.wk-img[data-cover],.wk-li .th[data-cover]';
+  const shimBg = (root: ParentNode) => root.querySelectorAll<HTMLElement>(BGS).forEach((el) => {
+    if (el.dataset.sk) return; el.dataset.sk = '1';
+    const m = /url\((['"]?)(.*?)\1\)/.exec(el.style.backgroundImage); if (!m) return;
+    const img = new Image(); img.src = m[2];
+    if (img.complete && img.naturalWidth) return;
+    const bg = el.style.backgroundImage; el.style.backgroundImage = 'none';
+    let shownAt = 0;
+    const tm = window.setTimeout(() => { shownAt = performance.now(); el.classList.add('m-sk'); }, 300);
+    const done = () => {
+      window.clearTimeout(tm);
+      const show = () => { el.style.backgroundImage = bg; if (shownAt) { el.classList.remove('m-sk'); el.classList.add('m-skin'); } };
+      if (!shownAt) { show(); return; }
+      window.setTimeout(show, Math.max(0, 400 - (performance.now() - shownAt)));
+    };
+    img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true });
+  });
+  shim(document); shimBg(document);
+  const mo2 = new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n instanceof Element) { shim(n); shimBg(n); } })));
   mo2.observe(document.body, { childList: true, subtree: true });
   off.push(() => mo2.disconnect());
 

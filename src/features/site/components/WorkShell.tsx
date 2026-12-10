@@ -1,5 +1,6 @@
 /** โครงหน้าผลงานทั้งหมด (ย้ายมาจาก markup ของต้นแบบ) · เนื้อหาในแต่ละส่วนวาดโดย engine ตอนเปิดหน้า */
 import { PREVIEW_BASE } from '@/lib/routes';
+import { PageSkeleton } from './PageSkeleton';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 
 export function WorkShell({ base }: { base?: string } = {}) {
@@ -8,6 +9,7 @@ export function WorkShell({ base }: { base?: string } = {}) {
   return (
     <>
       <SiteHeader page="work" base={base} />
+      <PageSkeleton page="work" />
       <main className="wrap">
       {" "}
       <section id="work" className="wk wk-page" data-mode="all">

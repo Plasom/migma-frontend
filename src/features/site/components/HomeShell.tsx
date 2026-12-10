@@ -1,10 +1,12 @@
 /** โครงหน้าหน้าแรก (ย้ายมาจาก markup ของต้นแบบ) · เนื้อหาในแต่ละส่วนวาดโดย engine ตอนเปิดหน้า */
+import { PageSkeleton } from './PageSkeleton';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 
 export function HomeShell({ base }: { base?: string } = {}) {
   return (
     <>
       <SiteHeader page="home" base={base} />
+      <PageSkeleton page="home" />
       <main className="wrap">
       {" "}
       <div className="hero" />
