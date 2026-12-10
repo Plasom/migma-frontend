@@ -400,3 +400,27 @@ h2{font:var(--headline-lg);letter-spacing:-0.01em}
 @media (max-width:600px){.ct{padding-top:64px}.ct-addr{font-size:20px}.ct-act .btn{flex:1;justify-content:center}.ftr{margin-top:48px}}
 
 .wk-cats{position:relative}
+
+/* ---------- โครงเทาระหว่างรอ engine (PageSkeleton · design system: skeleton-empty) ----------
+   ซ่อนเสมอ · โผล่เฉพาะตอน html.pf-boot หลัง --skel-delay · พื้นเทานิ่ง ไม่มีแสงวิ่ง · ไม่โผล่ในการโหลดซ้ำแบบนิ่งของหลังบ้าน */
+.pf-sk{display:none}
+html.pf-boot:not(.pf-still) .pf-sk{display:flex;flex-direction:column;align-items:flex-start;gap:var(--skel-line-gap);padding-top:40px;padding-bottom:40px;animation:pf-skon 1ms linear var(--skel-delay) both}
+@keyframes pf-skon{from{opacity:0}}
+.pf-sk-ln,.pf-sk-av,.pf-sk-pill,.pf-sk-im{display:block;background:var(--skel-fill);border-radius:var(--skel-line-radius)}
+.pf-sk-ln{height:var(--skel-line-h)}
+.pf-sk-ln.sm{height:var(--skel-line-h-sm);background:var(--skel-fill-soft)}
+.pf-sk-ln.lg{height:18px;background:var(--skel-fill-soft)}
+.pf-sk-ln.xl{height:32px;margin:8px 0 4px}
+.pf-sk-av{width:64px;height:64px;border-radius:var(--radius-full,999px);margin-bottom:12px}
+.pf-sk-row{display:flex;gap:12px;width:100%;margin:16px 0 8px}
+.pf-sk-pill{width:140px;height:44px;border-radius:var(--radius-full,999px)}
+.pf-sk-pill.soft{width:112px;background:var(--skel-fill-soft)}
+.pf-sk-pill.grow{flex:1;max-width:420px}
+.pf-sk-sec{margin-top:32px}
+.pf-sk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px;width:100%;margin-top:12px}
+.pf-sk-card{display:flex;flex-direction:column;gap:var(--skel-line-gap)}
+.pf-sk-im{aspect-ratio:4/5;border-radius:12px;background:var(--skel-fill-soft);margin-bottom:6px}
+@media (max-width:720px){.pf-sk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.pf-sk-home .pf-sk-card:nth-child(3){display:none}}
+/* เนื้อหาจริงจางเข้าหลังโครงเทา */
+html.pf-skwas:not(.pf-boot) main{animation:m-skin var(--skel-reveal) both}
+@media (prefers-reduced-motion: reduce){html.pf-skwas:not(.pf-boot) main{animation:none}}
